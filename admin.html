@@ -13,7 +13,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
+
   <!-- KaTeX for Physics Math Preview -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
@@ -40,7 +40,7 @@
       <div class="space-y-3 pt-2 text-left">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">ரகசியக் கடவுச்சொல் (Password) *</label>
-          <input type="password" id="adminPasswordInput" placeholder="••••••••" 
+          <input type="password" id="adminPasswordInput" placeholder="••••••••"
                  class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white outline-none focus:border-amber-400 tracking-wider">
         </div>
         <p id="authErrorMsg" class="text-rose-400 text-xs font-semibold hidden">❌ கடவுச்சொல் தவறானது! அணுகல் மறுக்கப்பட்டது.</p>
@@ -84,7 +84,7 @@
             <span>📲</span> ஆப் நிறுவுக (Install App)
           </button>
 
-          <button type="button" id="ownerChangePassBtn" onclick="openChangePasswordModal()" 
+          <button type="button" id="ownerChangePassBtn" onclick="openChangePasswordModal()"
                   class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl border border-amber-500/40 transition">
             🔑 கடவுச்சொல் மாற்று
           </button>
@@ -105,7 +105,7 @@
         <div class="border-b border-slate-100 pb-3 flex items-center justify-between flex-wrap gap-2">
           <div>
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <span>🛡️</span> Co-Worker & Permission Management (Owner Only)
+              <span>🛡️</span> Co-Worker &amp; Permission Management (Owner Only)
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">உதவியாளர் / Co-Worker-க்குத் தேவையான அனுமதிகளை மட்டும் வழங்கலாம்; Password மாற்றும் உரிமை Owner-க்கு மட்டுமே</p>
           </div>
@@ -116,12 +116,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Co-Worker பெயர் *</label>
-              <input type="text" id="coWorkerName" placeholder="எ.கா: உதவி ஆசிரியர் / Data Entry" 
+              <input type="text" id="coWorkerName" placeholder="எ.கா: உதவி ஆசிரியர் / Data Entry"
                      class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-indigo-600">
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Co-Worker கடவுச்சொல் (Password) *</label>
-              <input type="password" id="coWorkerPass" placeholder="குறைந்தது 4 எழுத்துகள்" 
+              <input type="password" id="coWorkerPass" placeholder="குறைந்தது 4 எழுத்துகள்"
                      class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-indigo-600">
             </div>
           </div>
@@ -141,7 +141,7 @@
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="permResults" checked class="rounded text-indigo-600">
-              <span>📊 முடிவுகள் & CSV</span>
+              <span>📊 முடிவுகள் &amp; CSV</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="permDelete" class="rounded text-rose-600">
@@ -150,7 +150,7 @@
           </div>
 
           <div class="flex justify-end">
-            <button type="button" onclick="addOrUpdateCoWorker()" 
+            <button type="button" onclick="addOrUpdateCoWorker()"
                     class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2 rounded-xl text-xs shadow transition">
               + Co-Worker சேர் / புதுப்பி
             </button>
@@ -187,7 +187,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">தேர்வின் தலைப்பு *</label>
-              <input type="text" id="examTitle" required placeholder="எ.கா: Class 10 - ஒளியியல் அலகுத் தேர்வு / Bridge Course" 
+              <input type="text" id="examTitle" required placeholder="எ.கா: Class 12 - Unit 9 MCQ Part 1 Q(1-8)"
                      class="w-full px-3.5 py-2.5 border rounded-xl text-sm outline-none focus:border-indigo-600">
             </div>
 
@@ -207,8 +207,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">தேர்விற்கு முந்தைய வீடியோ இணைப்பு (Pre-Test Video Link)</label>
-              <input type="url" id="examPreVideoUrl" placeholder="https://www.youtube.com/watch?v=..." 
+              <label class="block text-xs font-semibold text-slate-600 mb-1">தேர்விற்கு முந்தைய வீடியோ / Playlist இணைப்பு (Pre-Test Video Link)</label>
+              <input type="url" id="examPreVideoUrl" placeholder="https://youtube.com/playlist?list=..."
                      class="w-full px-3.5 py-2.5 border rounded-xl text-sm outline-none focus:border-indigo-600">
             </div>
           </div>
@@ -233,7 +233,7 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">கால அளவு (நிமிடங்கள்)</label>
-              <input type="number" id="examDuration" value="15" min="5" 
+              <input type="number" id="examDuration" value="15" min="5"
                      class="w-full px-3.5 py-2.5 border rounded-xl text-sm outline-none focus:border-indigo-600">
             </div>
 
@@ -271,7 +271,7 @@
                       class="w-full px-3.5 py-2.5 border rounded-xl text-xs font-mono outline-none focus:border-indigo-600"></textarea>
           </div>
 
-          <button type="submit" id="uploadBtn" 
+          <button type="submit" id="uploadBtn"
                   class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow transition">
             🚀 தேர்வை இணையத்தில் வெளியிடு (Publish Exam)
           </button>
@@ -294,16 +294,16 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1">மாணவர் பெயர் *</label>
-              <input type="text" id="newStudentName" placeholder="மாணவரின் முழுப் பெயர்" 
+              <input type="text" id="newStudentName" placeholder="மாணவரின் முழுப் பெயர்"
                      class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-indigo-600">
             </div>
 
             <div class="sm:col-span-1">
               <label class="block text-xs font-bold text-slate-700 mb-1">10-இலக்க மொபைல் எண் *</label>
-              <input type="tel" id="newStudentPhone" maxlength="10" placeholder="9876543210" 
+              <input type="tel" id="newStudentPhone" maxlength="10" placeholder="9876543210"
                      class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold outline-none focus:border-indigo-600">
             </div>
-            
+
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">பாடப்பிரிவு (Course) *</label>
               <select id="newStudentTarget" onchange="updateStudentBatchOptions()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white outline-none focus:border-indigo-600">
@@ -341,7 +341,7 @@
               </select>
             </div>
 
-            <button type="button" id="addStudentBtn" onclick="addPaidStudent()" 
+            <button type="button" id="addStudentBtn" onclick="addPaidStudent()"
                     class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded-xl text-xs shadow transition flex items-center gap-1.5">
               <span>+</span> மாணவரை அனுமதி (Add Student)
             </button>
@@ -350,7 +350,7 @@
 
         <div class="flex items-center justify-between gap-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
           <div class="relative w-full max-w-xs">
-            <input type="text" id="paidStudentSearchInput" oninput="filterPaidStudentsList()" placeholder="பெயர், மொபைல், பிரிவு தேடுக..." 
+            <input type="text" id="paidStudentSearchInput" oninput="filterPaidStudentsList()" placeholder="பெயர், மொபைல், பிரிவு தேடுக..."
                    class="w-full px-3.5 py-2 pl-9 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-indigo-600">
             <span class="absolute left-3 top-2.5 text-xs text-slate-400 pointer-events-none">🔍</span>
           </div>
@@ -363,7 +363,7 @@
               <tr>
                 <th class="p-3">மாணவர் பெயர்</th>
                 <th class="p-3">மொபைல் எண்</th>
-                <th class="p-3">அனுமதிக்கப்பட்ட பிரிவு (Course & Section/Batch)</th>
+                <th class="p-3">அனுமதிக்கப்பட்ட பிரிவு (Course &amp; Section/Batch)</th>
                 <th class="p-3">பயிற்றுமொழி</th>
                 <th class="p-3">தேதி</th>
                 <th class="p-3 text-right">நடவடிக்கை</th>
@@ -453,7 +453,7 @@
 
         <div class="flex items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200">
           <div class="relative w-full max-w-xs">
-            <input type="text" id="adminExamSearchInput" oninput="filterAdminExamsList()" placeholder="தேர்வின் பெயர், Sub-folder அல்லது Unit தேடுக..." 
+            <input type="text" id="adminExamSearchInput" oninput="filterAdminExamsList()" placeholder="தேர்வின் பெயர், Sub-folder அல்லது Unit தேடுக..."
                    class="w-full px-3.5 py-2 pl-9 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:border-indigo-600">
             <span class="absolute left-3 top-2.5 text-xs text-slate-400 pointer-events-none">🔍</span>
           </div>
@@ -486,7 +486,7 @@
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
             <span>📊</span> மாணவர் தேர்வு முடிவுகள் (Student Submissions)
           </h2>
-          
+
           <div class="flex items-center gap-2 flex-wrap">
             <select id="resultExamFilter" onchange="filterAndRenderResults()" class="px-3 py-2 border rounded-xl text-xs font-semibold outline-none focus:border-indigo-600 bg-slate-50">
               <option value="ALL">அனைத்துத் தேர்வுகளும் (All Exams)</option>
@@ -504,7 +504,7 @@
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 text-slate-600 font-bold border-b">
               <tr>
-                <th class="p-3">மாணவர் பெயர் & எண்</th>
+                <th class="p-3">மாணவர் பெயர் &amp; எண்</th>
                 <th class="p-3">தேர்வுத் தலைப்பு</th>
                 <th class="p-3">மதிப்பெண்</th>
                 <th class="p-3">சதவீதம்</th>
@@ -617,8 +617,8 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Pre-Test Video Link</label>
-            <input type="url" id="editExamPreVideoUrl" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2 border rounded-xl text-xs outline-none focus:border-indigo-600">
+            <label class="block font-bold text-slate-700 mb-1">Pre-Test Video / Playlist Link</label>
+            <input type="url" id="editExamPreVideoUrl" placeholder="https://youtube.com/playlist?list=..." class="w-full px-3.5 py-2 border rounded-xl text-xs outline-none focus:border-indigo-600">
           </div>
 
           <label class="inline-flex items-center gap-2 font-bold text-amber-950 cursor-pointer">
@@ -1114,7 +1114,7 @@
           const content = e.target.result;
           const parsed = JSON.parse(content);
           if (!Array.isArray(parsed)) throw new Error("JSON ஒரு Array [...] வடிவில் இருக்க வேண்டும்!");
-          
+
           document.getElementById("examQuestionsJson").value = JSON.stringify(parsed, null, 2);
           alert(`✅ "${file.name}" வெற்றிகரமாகப் பெறப்பட்டது! மொத்தம் ${parsed.length} வினாக்கள் உள்ளன.`);
         } catch (err) {
@@ -1378,8 +1378,8 @@
             </td>
             <td class="p-3 font-bold text-slate-700">Class ${exam.grade || 12}</td>
             <td class="p-3">
-              ${isEnglish 
-                ? '<span class="px-2.5 py-1 rounded-lg font-bold border text-[11px] bg-blue-50 text-blue-800 border-blue-200">🇬🇧 English</span>' 
+              ${isEnglish
+                ? '<span class="px-2.5 py-1 rounded-lg font-bold border text-[11px] bg-blue-50 text-blue-800 border-blue-200">🇬🇧 English</span>'
                 : '<span class="px-2.5 py-1 rounded-lg font-bold border text-[11px] bg-amber-50 text-amber-900 border-amber-200">🇮🇳 தமிழ் வழி</span>'}
             </td>
             <td class="p-3 font-semibold text-slate-600">${qCount} வினாக்கள்</td>
@@ -1408,7 +1408,7 @@
       document.getElementById("editExamId").value = exam.id;
       document.getElementById("editExamTitle").value = exam.exam_title || exam.title || "";
       document.getElementById("editExamType").value = (exam.exam_type || "BOARD").toUpperCase();
-      
+
       const currentSub = (exam.sub_category || exam.chapter_name || "BOOK_BACK").toUpperCase();
       updateEditSubCategoryOptions(currentSub);
 
@@ -1654,7 +1654,7 @@
       }
 
       container.innerHTML = qList.map((q, idx) => {
-        const qText = isEnglish 
+        const qText = isEnglish
           ? (q.question_en || q.question || q.q || q.question_ta || "வினா விவரம் இல்லை")
           : (q.question_ta || q.question || q.q || q.question_en || "வினா விவரம் இல்லை");
 
@@ -1666,10 +1666,10 @@
         if (Array.isArray(rawOptions)) options = rawOptions;
         else if (rawOptions && typeof rawOptions === "object") options = Object.values(rawOptions);
 
-        let correct = (q.correct_answer !== undefined) ? q.correct_answer : 
-                     ((q.ans !== undefined) ? q.ans : 
+        let correct = (q.correct_answer !== undefined) ? q.correct_answer :
+                     ((q.ans !== undefined) ? q.ans :
                      ((q.correct !== undefined) ? q.correct : q.correct_option));
-        
+
         if (typeof correct === "string") {
           const map = { "A":0, "B":1, "C":2, "D":3, "a":0, "b":1, "c":2, "d":3 };
           correct = map[correct.trim()] !== undefined ? map[correct.trim()] : parseInt(correct);
