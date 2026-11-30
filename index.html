@@ -249,7 +249,7 @@
         ⚛
       </div>
       <h1 class="text-2xl md:text-3xl font-extrabold text-amber-300 tracking-wide">KALAMNESAN PHYSICS</h1>
-      <p class="text-sm md:text-base text-indigo-100 mt-1 font-medium">இணையவழி இயற்பியல் தேர்வு மையம் (10th, 11th, 12th, UG & PG TRB)</p>
+      <p class="text-sm md:text-base text-indigo-100 mt-1 font-medium">இணையவழி இயற்பியல் தேர்வு மையம் (10th, 11th, 12th, UG &amp; PG TRB)</p>
       <div class="inline-block mt-4 bg-white/10 backdrop-blur-sm border border-white/20 text-indigo-200 text-xs px-4 py-1.5 rounded-full font-semibold">
         வழங்குபவர்: M. RAMESH, M.Sc., B.Ed., முதுகலை இயற்பியல் ஆசிரியர்
       </div>
@@ -262,7 +262,7 @@
         <div class="text-center sm:text-left space-y-1">
           <div class="flex items-center justify-center sm:justify-start gap-2">
             <span class="text-amber-400 text-lg">📞</span>
-            <h3 class="font-bold text-base md:text-lg text-amber-300">சேர்க்கை & தேர்வு அனுமதி உதவிக்கு</h3>
+            <h3 class="font-bold text-base md:text-lg text-amber-300">சேர்க்கை &amp; தேர்வு அனுமதி உதவிக்கு</h3>
           </div>
           <p class="text-xs text-indigo-200">
             புதிய தேர்வு அனுமதி பெற அல்லது சந்தேகம் தீர்க்க ஆசிரியரைத் தொடர்பு கொள்ளவும்.
@@ -297,6 +297,9 @@
   <script>
     const SUPABASE_URL = 'https://agymotgpqfghoutettpv.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFneW1vdGdwcWZnaG91dGV0dHB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NjA5NzIsImV4cCI6MjEwOTUzNjk3Mn0.KeTw76EwZQimmoPkxzVTWfd0p6WxavLsnhrZCsWmYec';
+    const DEFAULT_UNIT9_PLAYLIST_URL = 'https://youtube.com/playlist?list=PLYwvZ9pUm1r8&si=c3Oj2-HHSOllOEy2';
+
+    window.KN_DEFAULT_PLAYLIST_URL = DEFAULT_UNIT9_PLAYLIST_URL;
 
     try {
       window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
