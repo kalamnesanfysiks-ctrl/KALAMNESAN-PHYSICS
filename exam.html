@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KALAMNESAN PHYSICS - தேர்வு அறை & சான்றிதழ்</title>
-  
+  <title>KALAMNESAN PHYSICS - தேர்வு அறை &amp; சான்றிதழ்</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+
   <!-- Canvas Confetti for Celebration -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
@@ -70,7 +70,7 @@
       <div class="bg-red-500/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-xl text-sm font-mono font-bold flex items-center gap-2" id="timerBox">
         <i class="fa-regular fa-clock"></i> <span id="timeLeft">00:00</span>
       </div>
-      
+
       <button type="button" onclick="openFullPaperModal()" class="bg-slate-700 hover:bg-slate-600 text-amber-300 font-bold px-3 py-1.5 rounded-xl text-xs transition border border-slate-600 flex items-center gap-1.5 shadow">
         <i class="fa-regular fa-file-lines"></i> <span class="hidden sm:inline">வினாத்தாள்</span>
       </button>
@@ -100,17 +100,17 @@
       <div class="space-y-3 pt-2">
         <div>
           <label class="block text-xs text-slate-400 mb-1">மாணவர் பெயர் *</label>
-          <input type="text" id="authStudentName" placeholder="உங்கள் முழுப் பெயர்" 
+          <input type="text" id="authStudentName" placeholder="உங்கள் முழுப் பெயர்"
                  class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white outline-none focus:border-amber-400">
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">பதிவு எண் / Roll Number *</label>
-          <input type="text" id="authStudentRoll" placeholder="எ.கா: 12A05" 
+          <input type="text" id="authStudentRoll" placeholder="எ.கா: 12A05"
                  class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm font-mono text-white uppercase outline-none focus:border-amber-400">
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">அனுமதிக்கப்பட்ட 10-இலக்க மொபைல் எண் *</label>
-          <input type="tel" id="authStudentPhone" maxlength="10" placeholder="9876543210" 
+          <input type="tel" id="authStudentPhone" maxlength="10" placeholder="9876543210"
                  class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm font-mono text-white outline-none focus:border-amber-400">
         </div>
       </div>
@@ -132,7 +132,25 @@
       <div class="text-center space-y-1 border-b border-slate-800 pb-3">
         <span class="text-xs font-bold text-amber-400 uppercase tracking-widest">தேர்வு வழிகாட்டுதல்</span>
         <h3 class="text-lg md:text-xl font-black text-white" id="insExamTitle">இயற்பியல் தேர்வு</h3>
+        <p class="text-xs text-amber-300/90 font-semibold" id="insFolderPath">📁 State Board / Book Back / Class 12</p>
         <p class="text-xs text-slate-400" id="insStudentWelcome">வணக்கம் மாணவரே!</p>
+      </div>
+
+      <!-- Pre-Test Concept Video Block (External Link - No m.youtube.com iframe block) -->
+      <div id="preTestVideoBox" class="p-3.5 bg-indigo-950/60 border border-indigo-500/40 rounded-2xl flex items-center justify-between gap-3 flex-wrap">
+        <div class="space-y-0.5">
+          <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+            <span>🎬</span> Pre-Test Concept Video (Part 1 &amp; Part 2)
+          </div>
+          <div class="text-[11px] text-slate-300" id="preTestFolderSub">தேர்விற்கு முந்தைய விளக்கக் காணொளி</div>
+        </div>
+        <a id="preTestVideoLink"
+           href="https://youtube.com/playlist?list=PLYwvZ9pUm1r8&si=kmwoZfIAmFHPvtNO"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl transition shadow flex items-center gap-1.5 shrink-0">
+          <i class="fa-brands fa-youtube"></i> YouTube-ல் பார்
+        </a>
       </div>
 
       <div class="space-y-3 text-xs leading-relaxed">
@@ -181,6 +199,25 @@
 
   <!-- 2. Exam Content Container -->
   <main class="max-w-3xl mx-auto px-4 mt-6 hidden" id="examContent">
+    <!-- Consistent Sub-Folder Path & Video Bar -->
+    <div id="examHierarchyBar" class="bg-slate-800/70 border border-slate-700/80 px-4 py-3 rounded-2xl mb-4 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2 text-xs text-slate-300 flex-wrap" id="examBreadcrumbText">
+        <span>📂</span>
+        <span id="crumbMainType" class="font-bold text-indigo-300">BOARD</span>
+        <span class="text-slate-500">/</span>
+        <span id="crumbSubFolder" class="font-bold text-amber-300">Book Back</span>
+        <span class="text-slate-500">/</span>
+        <span id="crumbGradeMed" class="font-semibold text-emerald-300">Class 12 • தமிழ் வழி</span>
+      </div>
+      <a id="examHeaderVideoLink"
+         href="https://youtube.com/playlist?list=PLYwvZ9pUm1r8&si=kmwoZfIAmFHPvtNO"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="text-xs font-bold bg-indigo-900/80 hover:bg-indigo-800 text-amber-300 px-3 py-1.5 rounded-xl border border-indigo-700 transition flex items-center gap-1.5">
+        <i class="fa-brands fa-youtube"></i> Pre-Test Video (Part 1 &amp; 2)
+      </a>
+    </div>
+
     <div class="bg-slate-800/90 border border-slate-700/80 p-4 rounded-2xl mb-6 shadow-md sticky top-16 z-30 backdrop-blur-md">
       <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-700/80 flex-wrap gap-2">
         <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
@@ -206,11 +243,11 @@
 
   <!-- 3. Results & Royal Certificate Section -->
   <main class="max-w-4xl mx-auto px-4 mt-8 hidden space-y-10" id="resultReviewSection">
-    
+
     <div class="bg-slate-800 border border-slate-700 p-6 md:p-8 rounded-3xl text-center shadow-2xl relative overflow-hidden">
       <div class="text-xs uppercase tracking-widest text-amber-400 font-bold mb-1">தேர்வு முடிவுகள் சுருக்கம்</div>
       <h2 class="text-xl md:text-2xl font-black text-white" id="resExamTitle">இயற்பியல் தேர்வு</h2>
-      
+
       <div class="my-6 flex justify-center items-center gap-6 flex-wrap">
         <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-700/80 min-w-[140px]">
           <div class="text-4xl font-extrabold text-amber-400" id="resScore">0</div>
@@ -267,25 +304,25 @@
     <!-- Official Royal Certificate -->
     <div class="bg-slate-950/60 p-2 sm:p-4 rounded-3xl border border-slate-800">
       <div id="printableCertificate" class="bg-[#fffdf5] text-slate-900 p-6 sm:p-10 rounded-2xl cert-border relative overflow-hidden max-w-3xl mx-auto select-none">
-        
+
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.04]">
           <span class="text-[260px] font-bold text-indigo-950 font-cinzel">⚛</span>
         </div>
 
         <div class="border-2 border-amber-700/60 p-6 sm:p-8 rounded-xl relative">
-          
+
           <div class="flex items-center justify-between border-b-2 border-amber-800/20 pb-4 mb-4">
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-950 to-indigo-800 text-amber-400 flex items-center justify-center text-3xl font-bold shadow border border-amber-400/40">
               ⚛
             </div>
             <div class="text-center flex-grow px-2">
               <h2 class="font-cinzel text-xl sm:text-2xl font-black text-indigo-950 tracking-wider uppercase">KALAMNESAN PHYSICS ACADEMY</h2>
-              <p class="text-[11px] sm:text-xs font-bold text-amber-800 tracking-widest mt-0.5">இணையவழி இயற்பியல் கற்றல் & தேர்வு தளம்</p>
+              <p class="text-[11px] sm:text-xs font-bold text-amber-800 tracking-widest mt-0.5">இணையவழி இயற்பியல் கற்றல் &amp; தேர்வு தளம்</p>
             </div>
-            
+
             <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-amber-600 via-amber-300 to-amber-600 shadow-md border-2 border-amber-400/60 flex items-center justify-center shrink-0 overflow-hidden bg-black">
-              <img src="kalam.png" 
-                   alt="Dr. APJ Abdul Kalam" 
+              <img src="kalam.png"
+                   alt="Dr. APJ Abdul Kalam"
                    class="w-full h-full object-cover rounded-full select-none pointer-events-none"
                    onerror="this.src='kalam.png.png';">
             </div>
@@ -298,7 +335,7 @@
           </div>
 
           <p class="text-center text-xs sm:text-sm text-slate-600 italic">இந்தச் சான்றிதழ் பெருமையுடன் வழங்கப்படுகிறது:</p>
-          
+
           <div class="text-center my-3">
             <h1 class="text-2xl sm:text-3xl font-extrabold text-indigo-950 tracking-wide underline decoration-amber-500 decoration-2 underline-offset-8" id="certStudentName">
               மாணவர் பெயர்
@@ -307,9 +344,9 @@
           </div>
 
           <p class="text-center text-xs sm:text-sm text-slate-700 leading-relaxed max-w-lg mx-auto mt-4">
-            இவர் KALAMNESAN PHYSICS நடத்திய <strong id="certExamTitle" class="text-indigo-950 font-bold">இயற்பியல் அலகுத் தேர்வு</strong>-ல் பங்கேற்று 
-            <strong id="certScore" class="text-emerald-700 font-extrabold text-sm sm:text-base">0/0</strong> மதிப்பெண்களும் 
-            (<strong id="certPercentage" class="text-emerald-700 font-extrabold text-sm sm:text-base">0%</strong>) பெற்று 
+            இவர் KALAMNESAN PHYSICS நடத்திய <strong id="certExamTitle" class="text-indigo-950 font-bold">இயற்பியல் அலகுத் தேர்வு</strong>-ல் பங்கேற்று
+            <strong id="certScore" class="text-emerald-700 font-extrabold text-sm sm:text-base">0/0</strong> மதிப்பெண்களும்
+            (<strong id="certPercentage" class="text-emerald-700 font-extrabold text-sm sm:text-base">0%</strong>) பெற்று
             சிறப்பான தேர்ச்சியை வெளிப்படுத்தியுள்ளார் எனச் சான்றளிக்கப்படுகிறது.
           </p>
 
@@ -331,7 +368,7 @@
                 <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
                   <path id="upperSealPath" d="M 16,50 A 34,34 0 0,1 84,50" fill="none" />
                   <path id="lowerSealPath" d="M 84,50 A 34,34 0 0,1 16,50" fill="none" />
-                  
+
                   <text class="text-[7px] font-black uppercase fill-amber-950 tracking-[1.5px]" style="font-family: 'Cinzel', serif;">
                     <textPath href="#upperSealPath" startOffset="50%" text-anchor="middle">
                       KALAMNESAN PHYSICS
@@ -355,8 +392,8 @@
 
             <div class="text-center min-w-[150px]">
               <div class="h-12 flex items-end justify-center mb-1">
-                <img src="signature.png" 
-                     alt="M. Ramesh Signature" 
+                <img src="signature.png"
+                     alt="M. Ramesh Signature"
                      class="h-11 max-w-[145px] object-contain select-none pointer-events-none mix-blend-multiply">
               </div>
               <div class="text-xs font-bold text-slate-800 tracking-wide">M. RAMESH, M.Sc., B.Ed.</div>
@@ -382,12 +419,12 @@
         <div class="p-4 text-center text-xs text-slate-400 sm:col-span-3">தரவரிசை பட்டியல் கணக்கிடப்படுகிறது...</div>
       </div>
     </div>
-    
+
     <!-- Solutions & Explanations -->
     <div class="space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-lg font-bold text-amber-300 flex items-center gap-2">
-          <span>📖</span> வினாக்கள் & விரிவான தீர்வுகள் (Solution & Review)
+          <span>📖</span> வினாக்கள் &amp; விரிவான தீர்வுகள் (Solution &amp; Review)
         </h3>
         <span class="text-xs text-slate-400">சரி / தவறு மற்றும் வழிமுறைகள்</span>
       </div>
@@ -424,7 +461,24 @@
   <script>
     const SUPABASE_URL = 'https://agymotgpqfghoutettpv.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFneW1vdGdwcWZnaG91dGV0dHB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NjA5NzIsImV4cCI6MjEwOTUzNjk3Mn0.KeTw76EwZQimmoPkxzVTWfd0p6WxavLsnhrZCsWmYec';
-    
+
+    const DEFAULT_PLAYLIST_URL = 'https://youtube.com/playlist?list=PLYwvZ9pUm1r8&si=kmwoZfIAmFHPvtNO';
+
+    const SUB_FOLDER_NAMES = {
+      BOOK_BACK: 'Book Back Direct',
+      CREATED: 'Created / Internal',
+      MODEL_PAPER: 'Model Question Papers',
+      COMBO: 'Combo / Revision Tests',
+      UNIT_TEST: 'Unit Wise Tests / Bridge Course',
+      NCERT_LINE: 'NCERT Line-by-Line / Foundation',
+      PYQ: 'Previous Year Questions (PYQ)',
+      COMBO_FULL: 'Combo & Full Syllabus Mock',
+      CHAPTER_TEST: 'Chapter Tests / Bridge Course',
+      PYQ_JEE: 'JEE Main PYQ',
+      MOCK_TEST: 'Full Length Mock Tests',
+      GENERAL: 'General'
+    };
+
     const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const STUDENT_SESSION_KEY = 'kn_verified_student_v1';
 
@@ -441,6 +495,57 @@
     const urlParams = new URLSearchParams(window.location.search);
     const examId = urlParams.get('id');
     const isDemoMode = urlParams.get('demo') === '1';
+
+    function getExamHierarchyInfo(examRow) {
+      const mainType = String(examRow?.exam_type || 'BOARD').toUpperCase();
+      let subCode = String(examRow?.sub_category || examRow?.chapter_name || 'GENERAL').toUpperCase();
+      const titleLower = String(examRow?.exam_title || examRow?.title || '').toLowerCase();
+
+      if (titleLower.includes('book back') || titleLower.includes('பாடநூல்')) subCode = 'BOOK_BACK';
+      else if (titleLower.includes('created') || titleLower.includes('உள் வினா')) subCode = 'CREATED';
+
+      const subLabel = SUB_FOLDER_NAMES[subCode] || subCode;
+      const gradeLabel = `Class ${examRow?.grade || 12}`;
+      const medUpper = String(examRow?.medium || 'TAMIL').toUpperCase();
+      const medLabel = medUpper === 'ENGLISH' ? 'English Medium' : 'தமிழ் வழி';
+      const videoUrl = (examRow?.pre_test_video_url && examRow.pre_test_video_url.trim())
+        ? examRow.pre_test_video_url.trim()
+        : DEFAULT_PLAYLIST_URL;
+
+      return { mainType, subCode, subLabel, gradeLabel, medLabel, videoUrl };
+    }
+
+    function syncExamHierarchyUI() {
+      if (!examData) return;
+      const info = getExamHierarchyInfo(examData);
+
+      const insPathEl = document.getElementById('insFolderPath');
+      if (insPathEl) {
+        insPathEl.textContent = `📁 ${info.mainType} / ${info.subLabel} / ${info.gradeLabel} • ${info.medLabel}`;
+      }
+
+      const preSubEl = document.getElementById('preTestFolderSub');
+      if (preSubEl) {
+        preSubEl.textContent = `${info.mainType} • ${info.subLabel} (${info.gradeLabel})`;
+      }
+
+      const preLinkEl = document.getElementById('preTestVideoLink');
+      if (preLinkEl) {
+        preLinkEl.href = info.videoUrl;
+      }
+
+      const headerLinkEl = document.getElementById('examHeaderVideoLink');
+      if (headerLinkEl) {
+        headerLinkEl.href = info.videoUrl;
+      }
+
+      const crumbMain = document.getElementById('crumbMainType');
+      const crumbSub = document.getElementById('crumbSubFolder');
+      const crumbGm = document.getElementById('crumbGradeMed');
+      if (crumbMain) crumbMain.textContent = info.mainType;
+      if (crumbSub) crumbSub.textContent = info.subLabel;
+      if (crumbGm) crumbGm.textContent = `${info.gradeLabel} • ${info.medLabel}`;
+    }
 
     function goBackToTestFolder() {
       isExamRunning = false;
@@ -529,6 +634,7 @@
       const btnSwitch = document.getElementById('btnSwitchStudent');
       if (btnSwitch) btnSwitch.classList.remove('hidden');
 
+      syncExamHierarchyUI();
       document.getElementById('studentAuthModal').style.display = 'none';
       const pos = (examData.positive_marks != null) ? examData.positive_marks : 1;
       const neg = (examData.negative_marks != null) ? examData.negative_marks : 0;
@@ -757,6 +863,7 @@
         if (error || !data) throw new Error("தேர்வு விவரங்கள் கிடைக்கவில்லை.");
 
         examData = data;
+        syncExamHierarchyUI();
 
         let raw = examData.questions;
         if (typeof raw === 'string') {
@@ -828,6 +935,8 @@
     function renderExamUI() {
       if (!examData) return;
 
+      syncExamHierarchyUI();
+
       const loadingEl = document.getElementById('loadingState');
       if (loadingEl) loadingEl.classList.add('hidden');
 
@@ -836,9 +945,10 @@
 
       const isEnglish = String(examData.medium || '').toUpperCase() === 'ENGLISH';
       const dTitle = examData.exam_title || examData.title || 'Online Physics Test';
-      
+      const info = getExamHierarchyInfo(examData);
+
       document.getElementById('examHeaderTitle').textContent = dTitle;
-      document.getElementById('examHeaderSub').textContent = `${examData.exam_type || 'EXAM'} | ${isEnglish ? 'Questions' : 'வினாக்கள்'}: ${questionsList.length}`;
+      document.getElementById('examHeaderSub').textContent = `${info.mainType} / ${info.subLabel} | ${isEnglish ? 'Questions' : 'வினாக்கள்'}: ${questionsList.length}`;
 
       const container = document.getElementById('questionsContainer');
       container.innerHTML = '';
@@ -890,7 +1000,7 @@
           <div class="space-y-2.5 mt-3">${optionsHtml}</div>
 
           <div class="pt-2 border-t border-slate-700/60 flex justify-end">
-            <button type="button" id="reviewBtn_${index}" onclick="toggleReviewMark(${index})" 
+            <button type="button" id="reviewBtn_${index}" onclick="toggleReviewMark(${index})"
                     class="px-3.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${isMarked ? 'bg-purple-600 text-white border-purple-400' : 'bg-slate-900/80 hover:bg-slate-700 text-slate-300 border-slate-700'}">
               <span>🟣</span> ${isMarked ? (isEnglish ? 'Marked for Review' : 'மறுபார்வைக்குக் குறிக்கப்பட்டுள்ளது') : (isEnglish ? 'Mark for Review' : 'மறுபார்வைக்குக் குறி (Review)')}
             </button>
@@ -1102,7 +1212,7 @@
         const isAnswered = (userSelected !== undefined);
         const isCorrect = (isAnswered && parseInt(userSelected) === parseInt(qData.correct));
 
-        let statusBadge = !isAnswered 
+        let statusBadge = !isAnswered
           ? `<span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">${isEnglish ? 'Unattended' : 'எழுதப்படவில்லை'}</span>`
           : (isCorrect ? `<span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">✓ ${isEnglish ? 'Correct' : 'சரி'}</span>`
                        : `<span class="text-xs font-bold text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-lg border border-rose-500/20">✗ ${isEnglish ? 'Wrong' : 'தவறு'}</span>`);
