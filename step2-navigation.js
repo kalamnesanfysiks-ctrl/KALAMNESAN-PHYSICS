@@ -4,11 +4,11 @@ const NAV_STATE_STORAGE_KEY = "kn_last_nav_state_v1";
 const DEFAULT_PLAYLIST_FALLBACK = "https://youtube.com/playlist?list=PLYwvZ9pUm1r8&si=c3Oj2-HHSOllOEy2";
 
 function sanitizeExternalUrl(rawUrl) {
-  const candidate = (rawUrl && typeof rawUrl === "string" && rawUrl.trim())
-    ? rawUrl.trim()
-    : DEFAULT_PLAYLIST_FALLBACK;
+  if (!rawUrl || typeof rawUrl !== "string") return DEFAULT_PLAYLIST_FALLBACK;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return DEFAULT_PLAYLIST_FALLBACK;
   try {
-    const parsed = new URL(candidate);
+    const parsed = new URL(trimmed);
     if (parsed.protocol === "https:" || parsed.protocol === "http:") {
       return parsed.toString();
     }
@@ -364,14 +364,36 @@ export class KalamnesanNav {
   }
 
   matchesSelectedSubject(examRow) {
-    const subKey = String(this.state.subject || "").toLowerCase();
+    const subKey = String(this.state.subject || "").toLowerCase().trim();
     if (!subKey) return true;
+
     const titleUpper = String(examRow.exam_title || examRow.title || "").toUpperCase();
-    const isChe = titleUpper.includes("(CHE)") || titleUpper.includes("CHEM");
-    const isBio = titleUpper.includes("(BIO)") || titleUpper.includes("BIO");
-    if (subKey.includes("chem")) return isChe;
-    if (subKey.includes("bio")) return isBio;
-    if (subKey.includes("phy") || subKey.includes("sci")) return !isChe && !isBio;
+    const isMath = titleUpper.includes("MATH") || titleUpper.includes("கணிதம்");
+    const isScienceOrPhy =
+      titleUpper.includes("SCIENCE") ||
+      titleUpper.includes("அறிவியல்") ||
+      titleUpper.includes("(PHY)") ||
+      titleUpper.includes("(CHE)") ||
+      titleUpper.includes("(BIO)") ||
+      titleUpper.includes("PHYSICS") ||
+      titleUpper.includes("CHEMISTRY") ||
+      titleUpper.includes("BIOLOGY");
+    const isChe = titleUpper.includes("(CHE)") || titleUpper.includes("CHEM") || titleUpper.includes("வேதியியல்");
+    const isBio = titleUpper.includes("(BIO)") || titleUpper.includes("BIO") || titleUpper.includes("உயிரியல்");
+
+    if (subKey.includes("math")) {
+      return isMath && !isScienceOrPhy;
+    }
+    if (subKey.includes("chem")) {
+      return isChe && !isMath;
+    }
+    if (subKey.includes("bio")) {
+      return isBio && !isMath;
+    }
+    if (subKey.includes("sci") || subKey.includes("phy")) {
+      if (isMath && !isScienceOrPhy) return false;
+      return isScienceOrPhy || (!isChe && !isBio);
+    }
     return true;
   }
 
@@ -386,17 +408,31 @@ export class KalamnesanNav {
       if (error || !Array.isArray(data)) return [];
 
       const gradeNum = this.state.track === "10th" ? 10 : this.state.track === "11th" ? 11 : this.state.track === "12th" ? 12 : null;
+      const isTrbTrack = this.state.track === "ug_trb" || this.state.track === "pg_trb";
       const medUpper = this.state.medium === "en" ? "ENGLISH" : "TAMIL";
       const subfolderKey = this.state.subfolder || "unit_wise";
 
       return data
         .filter((e) => e.is_published !== false)
         .filter((e) => {
-          if (gradeNum && parseInt(e.grade) !== gradeNum) return false;
+          const rowGrade = parseInt(e.grade) || 0;
+          const rowType = String(e.exam_type || "BOARD").toUpperCase();
+          const titleText = String(e.exam_title || e.title || "").toUpperCase();
+
+          if (isTrbTrack) {
+            if ([10, 11, 12].includes(rowGrade)) return false;
+            const trbTag = this.state.track === "pg_trb" ? "PG TRB" : "UG TRB";
+            const hasTrbLabel = titleText.includes("TRB") || rowType.includes("TRB");
+            if (hasTrbLabel && !titleText.includes(trbTag) && !rowType.includes(trbTag.replace(" ", "_"))) {
+              return false;
+            }
+          } else {
+            if (gradeNum && rowGrade !== gradeNum) return false;
+          }
+
           const rowMed = String(e.medium || "TAMIL").toUpperCase();
           if (rowMed !== medUpper && rowMed !== "ALL" && rowMed !== "BOTH") return false;
 
-          const rowType = String(e.exam_type || "BOARD").toUpperCase();
           if (this.state.stream === "tn_board" && !rowType.includes("BOARD") && !rowType.includes("STATE")) return false;
           if (this.state.stream === "neet" && !rowType.includes("NEET")) return false;
           if (this.state.stream === "jee" && !rowType.includes("JEE")) return false;
@@ -404,7 +440,6 @@ export class KalamnesanNav {
           if (!this.matchesSelectedSubject(e)) return false;
 
           const rawSub = String(e.sub_category || e.chapter_name || "").toUpperCase();
-          const titleText = String(e.exam_title || e.title || "").toUpperCase();
 
           if (subfolderKey === "pyq") {
             return rawSub.includes("PYQ") || titleText.includes("PYQ");
