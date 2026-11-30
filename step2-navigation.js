@@ -1,24 +1,19 @@
 import { TRACK_CONFIG, SUBFOLDERS } from "./tracks-config.js";
 
 const NAV_STATE_STORAGE_KEY = "kn_last_nav_state_v1";
+const DEFAULT_PLAYLIST_FALLBACK = "https://youtube.com/playlist?list=PLYwvZ9pUm1r8&si=c3Oj2-HHSOllOEy2";
 
-function toYouTubeEmbedUrl(rawUrl) {
-  if (!rawUrl || typeof rawUrl !== "string") return "";
+function sanitizeExternalUrl(rawUrl) {
+  const candidate = (rawUrl && typeof rawUrl === "string" && rawUrl.trim())
+    ? rawUrl.trim()
+    : DEFAULT_PLAYLIST_FALLBACK;
   try {
-    const parsed = new URL(rawUrl.trim());
-    if (parsed.hostname.includes("youtu.be")) {
-      const id = parsed.pathname.replace(/^\/+/, "").split("/")[0];
-      return id ? `https://www.youtube.com/embed/${encodeURIComponent(id)}` : rawUrl;
-    }
-    if (parsed.hostname.includes("youtube.com")) {
-      const v = parsed.searchParams.get("v");
-      if (v) return `https://www.youtube.com/embed/${encodeURIComponent(v)}`;
-      if (parsed.pathname.startsWith("/embed/")) return rawUrl;
+    const parsed = new URL(candidate);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
     }
   } catch (_) {}
-  if (rawUrl.includes("watch?v=")) return rawUrl.replace("watch?v=", "embed/").split("&")[0];
-  if (rawUrl.includes("youtu.be/")) return rawUrl.replace("youtu.be/", "www.youtube.com/embed/").split("?")[0];
-  return rawUrl;
+  return DEFAULT_PLAYLIST_FALLBACK;
 }
 
 function getQuestionCount(questions) {
@@ -434,10 +429,14 @@ export class KalamnesanNav {
   async loadTestList() {
     if (!this.container) return;
     this.saveNavState();
+    const folderLabel = [this.state.track, this.state.subject, this.state.subfolder].filter(Boolean).join(" / ");
     this.container.innerHTML = `
       <div class="kn-nav-wrapper">
         <button type="button" class="kn-back-btn" id="knBackTestList">← Back</button>
-        <h3>தேர்வுகள் பட்டியல் (Available Tests)</h3>
+        <div>
+          <h3>தேர்வுகள் பட்டியல் (Available Tests)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">📂 ${folderLabel || "All Tests"}</p>
+        </div>
         <div id="knTestListContainer" class="kn-test-grid">
           <div class="kn-loading">தேர்வுகள் ஏற்றப்படுகின்றன...</div>
         </div>
@@ -498,8 +497,7 @@ export class KalamnesanNav {
   }
 
   showVideoModal(url) {
-    const embedUrl = toYouTubeEmbedUrl(url);
-    if (!embedUrl) return;
+    const safeUrl = sanitizeExternalUrl(url);
 
     const modal = document.createElement("div");
     modal.className = "kn-modal-overlay";
@@ -509,12 +507,22 @@ export class KalamnesanNav {
           <h4>Pre-Test Concept Video</h4>
           <button type="button" class="kn-modal-close">✖</button>
         </div>
-        <div class="kn-modal-body">
-          <iframe width="100%" height="315" src="${embedUrl}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <div class="p-6 text-center space-y-4">
+          <p class="text-sm text-slate-700 font-semibold">
+            YouTube பாதுகாப்புக் கட்டுப்பாடு காரணமாக உள்ளே (iframe) திறக்காமல், புதிய Tab-ல் YouTube பிளேலிஸ்ட்டைத் திறக்கவும்:
+          </p>
+          <div class="flex items-center justify-center gap-3 flex-wrap">
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer"
+               class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl no-underline">
+              ▶ YouTube-ல் திற (Part 1 &amp; Part 2)
+            </a>
+            <button type="button" class="kn-back-btn kn-modal-close-btn">மூடுக</button>
+          </div>
         </div>
       </div>
     `;
     modal.querySelector(".kn-modal-close").onclick = () => modal.remove();
+    modal.querySelector(".kn-modal-close-btn").onclick = () => modal.remove();
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.remove();
     });
