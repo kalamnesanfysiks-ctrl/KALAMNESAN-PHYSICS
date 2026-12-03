@@ -140,16 +140,16 @@
         <p class="text-xs text-slate-400" id="insStudentWelcome">வணக்கம் மாணவரே!</p>
       </div>
 
-      <!-- Pre-Test Concept Video Block (External Link - No m.youtube.com iframe block) -->
-      <div id="preTestVideoBox" class="p-3.5 bg-indigo-950/60 border border-indigo-500/40 rounded-2xl flex items-center justify-between gap-3 flex-wrap">
+      <!-- Pre-Test Concept Video Block (Shown only when pre_test_video_url is provided) -->
+      <div id="preTestVideoBox" class="hidden p-3.5 bg-indigo-950/60 border border-indigo-500/40 rounded-2xl flex items-center justify-between gap-3 flex-wrap">
         <div class="space-y-0.5">
           <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-            <span>🎬</span> Pre-Test Concept Video (Part 1 &amp; Part 2)
+            <span>🎬</span> Pre-Test Concept Video
           </div>
           <div class="text-[11px] text-slate-300" id="preTestFolderSub">தேர்விற்கு முந்தைய விளக்கக் காணொளி</div>
         </div>
         <a id="preTestVideoLink"
-           href="https://youtube.com/playlist?list=PLYwvZ9pUm1r8&si=kmwoZfIAmFHPvtNO"
+           href="#"
            target="_blank"
            rel="noopener noreferrer"
            class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl transition shadow flex items-center gap-1.5 shrink-0">
@@ -214,11 +214,11 @@
         <span id="crumbGradeMed" class="font-semibold text-emerald-300">Class 12 • தமிழ் வழி</span>
       </div>
       <a id="examHeaderVideoLink"
-         href="https://youtube.com/playlist?list=PLYwvZ9pUm1r8&si=kmwoZfIAmFHPvtNO"
+         href="#"
          target="_blank"
          rel="noopener noreferrer"
-         class="text-xs font-bold bg-indigo-900/80 hover:bg-indigo-800 text-amber-300 px-3 py-1.5 rounded-xl border border-indigo-700 transition flex items-center gap-1.5">
-        <i class="fa-brands fa-youtube"></i> Pre-Test Video (Part 1 &amp; 2)
+         class="hidden text-xs font-bold bg-indigo-900/80 hover:bg-indigo-800 text-amber-300 px-3 py-1.5 rounded-xl border border-indigo-700 transition flex items-center gap-1.5">
+        <i class="fa-brands fa-youtube"></i> Pre-Test Video
       </a>
     </div>
 
@@ -499,8 +499,6 @@
     const SUPABASE_URL = 'https://agymotgpqfghoutettpv.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFneW1vdGdwcWZnaG91dGV0dHB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NjA5NzIsImV4cCI6MjEwOTUzNjk3Mn0.KeTw76EwZQimmoPkxzVTWfd0p6WxavLsnhrZCsWmYec';
 
-    const DEFAULT_PLAYLIST_URL = 'https://youtube.com/playlist?list=PLYwvZ9pUm1r8&si=kmwoZfIAmFHPvtNO';
-
     const SUB_FOLDER_NAMES = {
       BOOK_BACK: 'Book Back Direct',
       CREATED: 'Created / Internal',
@@ -546,9 +544,18 @@
       const gradeLabel = `Class ${examRow?.grade || 12}`;
       const medUpper = String(examRow?.medium || 'TAMIL').toUpperCase();
       const medLabel = medUpper === 'ENGLISH' ? 'English Medium' : 'தமிழ் வழி';
-      const videoUrl = (examRow?.pre_test_video_url && examRow.pre_test_video_url.trim())
-        ? examRow.pre_test_video_url.trim()
-        : DEFAULT_PLAYLIST_URL;
+      const rawVideo = (examRow?.pre_test_video_url && String(examRow.pre_test_video_url).trim())
+        ? String(examRow.pre_test_video_url).trim()
+        : '';
+      let videoUrl = '';
+      if (rawVideo) {
+        try {
+          const parsed = new URL(rawVideo);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            videoUrl = parsed.toString();
+          }
+        } catch (_) {}
+      }
 
       return { mainType, subCode, subLabel, gradeLabel, medLabel, videoUrl };
     }
@@ -567,14 +574,24 @@
         preSubEl.textContent = `${info.mainType} • ${info.subLabel} (${info.gradeLabel})`;
       }
 
+      const preBoxEl = document.getElementById('preTestVideoBox');
       const preLinkEl = document.getElementById('preTestVideoLink');
-      if (preLinkEl) {
-        preLinkEl.href = info.videoUrl;
-      }
-
       const headerLinkEl = document.getElementById('examHeaderVideoLink');
-      if (headerLinkEl) {
-        headerLinkEl.href = info.videoUrl;
+
+      if (info.videoUrl) {
+        if (preBoxEl) preBoxEl.classList.remove('hidden');
+        if (preLinkEl) preLinkEl.href = info.videoUrl;
+        if (headerLinkEl) {
+          headerLinkEl.classList.remove('hidden');
+          headerLinkEl.href = info.videoUrl;
+        }
+      } else {
+        if (preBoxEl) preBoxEl.classList.add('hidden');
+        if (preLinkEl) preLinkEl.removeAttribute('href');
+        if (headerLinkEl) {
+          headerLinkEl.classList.add('hidden');
+          headerLinkEl.removeAttribute('href');
+        }
       }
 
       const crumbMain = document.getElementById('crumbMainType');
