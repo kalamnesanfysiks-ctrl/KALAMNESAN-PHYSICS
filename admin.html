@@ -559,20 +559,94 @@
       </div>
     </div>
 
-    <!-- தேர்வு விவரங்களைத் திருத்தும் Modal (Edit Exam Modal) -->
-    <div id="editExamModal" style="display:none;" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <!-- ✏️ பதிவு செய்யப்பட்ட மாணவர் விவரங்களைத் திருத்தும் Modal (Edit Student Modal) -->
+    <div id="editStudentModal" style="display:none;" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
         <div class="p-5 bg-indigo-950 text-white flex justify-between items-center">
           <div>
-            <h3 class="font-bold text-base md:text-lg text-amber-300">✏️ தேர்வு விவரங்களைத் திருத்து</h3>
-            <p class="text-xs text-indigo-200 mt-0.5">தலைப்பு மற்றும் அமைப்புகளை உடனடியாக மாற்றலாம்</p>
+            <h3 class="font-bold text-base md:text-lg text-amber-300">✏️ மாணவர் அனுமதி விவரங்களைத் திருத்து</h3>
+            <p class="text-xs text-indigo-200 mt-0.5">பெயர், மொபைல் எண், வகுப்பு, மீடியம் மற்றும் Batch மாற்றலாம்</p>
           </div>
-          <button onclick="closeEditExamModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center text-sm">
+          <button type="button" onclick="closeEditStudentModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center text-sm">
             ✕
           </button>
         </div>
 
-        <form id="editExamForm" onsubmit="handleSaveExamEdit(event)" class="p-6 space-y-4 text-xs">
+        <form id="editStudentForm" onsubmit="handleSaveStudentEdit(event)" class="p-6 space-y-4 text-xs">
+          <input type="hidden" id="editStudentId">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">மாணவர் பெயர் *</label>
+              <input type="text" id="editStudentName" required class="w-full px-3.5 py-2.5 border rounded-xl outline-none focus:border-indigo-600">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">10-இலக்க மொபைல் எண் *</label>
+              <input type="tel" id="editStudentPhone" maxlength="10" required class="w-full px-3.5 py-2.5 border rounded-xl font-mono font-bold outline-none focus:border-indigo-600">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">பாடப்பிரிவு (Course) *</label>
+              <select id="editStudentTarget" onchange="updateEditStudentBatchOptions()" class="w-full px-3 py-2 border rounded-xl font-semibold bg-white outline-none focus:border-indigo-600">
+                <option value="BOARD">State Board</option>
+                <option value="NEET">NEET</option>
+                <option value="JEE">JEE</option>
+                <option value="ALL">ALL</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">வகுப்பு (Grade) *</label>
+              <select id="editStudentGrade" onchange="updateEditStudentBatchOptions()" class="w-full px-3 py-2 border rounded-xl font-semibold bg-white outline-none focus:border-indigo-600">
+                <option value="12">Class 12</option>
+                <option value="11">Class 11</option>
+                <option value="10">Class 10</option>
+                <option value="0">All Classes</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">பயிற்றுமொழி (Medium) *</label>
+              <select id="editStudentMedium" class="w-full px-3 py-2 border rounded-xl font-bold bg-white outline-none focus:border-indigo-600 text-indigo-900">
+                <option value="TAMIL">🇮🇳 தமிழ் வழி</option>
+                <option value="ENGLISH">🇬🇧 English</option>
+                <option value="ALL">🌐 Both</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-amber-900 mb-1" id="editBatchSectionLabel">பிரிவு (Section / Batch) *:</label>
+            <select id="editStudentBatch" class="w-full px-3.5 py-2 border border-amber-300 rounded-xl font-bold bg-amber-50 text-amber-950 outline-none focus:border-indigo-600">
+            </select>
+          </div>
+
+          <div class="pt-3 border-t flex justify-end gap-2">
+            <button type="button" onclick="closeEditStudentModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 font-bold rounded-xl text-slate-700">
+              ரத்து செய்
+            </button>
+            <button type="submit" id="saveStudentEditBtn" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 font-bold rounded-xl text-white shadow">
+              💾 சேமி (Save Student)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- தேர்வு விவரங்களைத் திருத்தும் Modal (Edit Exam Modal) -->
+    <div id="editExamModal" style="display:none;" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-3xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col">
+        <div class="p-5 bg-indigo-950 text-white flex justify-between items-center shrink-0">
+          <div>
+            <h3 class="font-bold text-base md:text-lg text-amber-300">✏️ தேர்வு விவரங்கள் &amp; JSON வினாக்களைத் திருத்து</h3>
+            <p class="text-xs text-indigo-200 mt-0.5">தலைப்பு, அமைப்புகள் மற்றும் JSON வினாக்களை உடனடியாக மாற்றலாம்</p>
+          </div>
+          <button type="button" onclick="closeEditExamModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center text-sm">
+            ✕
+          </button>
+        </div>
+
+        <form id="editExamForm" onsubmit="handleSaveExamEdit(event)" class="p-6 space-y-4 text-xs overflow-y-auto">
           <input type="hidden" id="editExamId">
 
           <div>
@@ -639,6 +713,20 @@
               <label class="block font-bold text-slate-700 mb-1">- தவறு மதிப்பெண்</label>
               <input type="number" id="editExamNeg" step="0.25" class="w-full px-3 py-2 border rounded-xl text-xs outline-none focus:border-indigo-600 text-center font-bold text-rose-600">
             </div>
+          </div>
+
+          <div class="p-3 bg-indigo-50/70 rounded-2xl border border-indigo-200 space-y-1.5">
+            <label class="block font-bold text-indigo-950">
+              📁 புதிய JSON கோப்பைத் தேர்ந்தெடுத்து மாற்றலாம் (Optional):
+            </label>
+            <input type="file" id="editJsonFileInput" accept=".json" onchange="handleEditJsonFileSelect(event)"
+                   class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer bg-white border border-slate-200 rounded-xl">
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">வினாக்கள் (JSON Format) *</label>
+            <textarea id="editExamQuestionsJson" rows="7" required
+                      class="w-full px-3.5 py-2.5 border rounded-xl text-xs font-mono outline-none focus:border-indigo-600"></textarea>
           </div>
 
           <div class="pt-3 border-t flex justify-end gap-2">
@@ -1053,6 +1141,26 @@
       if (selectedVal) subSelect.value = selectedVal;
     }
 
+    function buildBatchOptionsHtml(target, grade) {
+      if (target === "BOARD") {
+        const g = grade || "12";
+        return `
+          <option value="${g}-A">${g}-A Section</option>
+          <option value="${g}-B">${g}-B Section</option>
+          <option value="${g}-C">${g}-C Section</option>
+          <option value="${g}-D">${g}-D Section</option>
+          <option value="${g}-ALL">அனைத்துப் பிரிவுகளும் (${g})</option>
+        `;
+      } else if (target === "NEET" || target === "JEE") {
+        return `
+          <option value="Batch 1">Batch 1 (Foundation / Regular)</option>
+          <option value="Batch 2">Batch 2 (Bridge Course / Super)</option>
+          <option value="All Batches">All Batches (அனைத்து Batches)</option>
+        `;
+      }
+      return `<option value="General">All Students</option>`;
+    }
+
     function updateStudentBatchOptions() {
       const target = document.getElementById("newStudentTarget")?.value || "BOARD";
       const grade = document.getElementById("newStudentGrade")?.value || "12";
@@ -1062,24 +1170,35 @@
 
       if (target === "BOARD") {
         if (label) label.innerText = `வகுப்பு ${grade} பிரிவு (Section) *:`;
-        batchSelect.innerHTML = `
-          <option value="${grade}-A">${grade}-A Section</option>
-          <option value="${grade}-B">${grade}-B Section</option>
-          <option value="${grade}-C">${grade}-C Section</option>
-          <option value="${grade}-D">${grade}-D Section</option>
-          <option value="${grade}-ALL">அனைத்துப் பிரிவுகளும் (${grade})</option>
-        `;
       } else if (target === "NEET" || target === "JEE") {
         if (label) label.innerText = `${target} தொகுதி (Batch) *:`;
-        batchSelect.innerHTML = `
-          <option value="Batch 1">Batch 1 (Foundation / Regular)</option>
-          <option value="Batch 2">Batch 2 (Bridge Course / Super)</option>
-          <option value="All Batches">All Batches (அனைத்து Batches)</option>
-        `;
       } else {
         if (label) label.innerText = `பொதுப் பிரிவு (Batch) *:`;
-        batchSelect.innerHTML = `<option value="General">All Students</option>`;
       }
+      batchSelect.innerHTML = buildBatchOptionsHtml(target, grade);
+    }
+
+    function updateEditStudentBatchOptions(selectedBatch = "") {
+      const target = document.getElementById("editStudentTarget")?.value || "BOARD";
+      const grade = document.getElementById("editStudentGrade")?.value || "12";
+      const batchSelect = document.getElementById("editStudentBatch");
+      const label = document.getElementById("editBatchSectionLabel");
+      if (!batchSelect) return;
+
+      if (target === "BOARD") {
+        if (label) label.innerText = `வகுப்பு ${grade} பிரிவு (Section) *:`;
+      } else if (target === "NEET" || target === "JEE") {
+        if (label) label.innerText = `${target} தொகுதி (Batch) *:`;
+      } else {
+        if (label) label.innerText = `பொதுப் பிரிவு (Batch) *:`;
+      }
+
+      let html = buildBatchOptionsHtml(target, grade);
+      if (selectedBatch && !html.includes(`value="${selectedBatch}"`)) {
+        html += `<option value="${selectedBatch}">${selectedBatch}</option>`;
+      }
+      batchSelect.innerHTML = html;
+      if (selectedBatch) batchSelect.value = selectedBatch;
     }
 
     async function initAdminDashboard() {
@@ -1123,6 +1242,31 @@
         }
       };
 
+      reader.readAsText(file);
+    }
+
+    function handleEditJsonFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.name.endsWith(".json")) {
+        alert("தயவுசெய்து .json கோப்பை மட்டும் தேர்ந்தெடுக்கவும்!");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error("JSON ஒரு Array [...] வடிவில் இருக்க வேண்டும்!");
+          document.getElementById("editExamQuestionsJson").value = JSON.stringify(parsed, null, 2);
+          alert(`✅ "${file.name}" (${parsed.length} வினாக்கள்) ஏற்றப்பட்டது. சேமிக்க '💾 சேமி' அழுத்தவும்.`);
+        } catch (err) {
+          alert("❌ JSON அமைப்பில் பிழை: " + err.message);
+          event.target.value = "";
+        }
+      };
       reader.readAsText(file);
     }
 
@@ -1420,6 +1564,17 @@
       document.getElementById("editExamPos").value = (exam.positive_marks != null) ? exam.positive_marks : 1;
       document.getElementById("editExamNeg").value = (exam.negative_marks != null) ? exam.negative_marks : 0;
 
+      const editFileEl = document.getElementById("editJsonFileInput");
+      if (editFileEl) editFileEl.value = "";
+
+      let qParsed = [];
+      try {
+        qParsed = (typeof exam.questions === "string") ? JSON.parse(exam.questions) : (exam.questions || []);
+      } catch (_) {
+        qParsed = [];
+      }
+      document.getElementById("editExamQuestionsJson").value = JSON.stringify(qParsed, null, 2);
+
       document.getElementById("editExamModal").style.display = "flex";
     }
 
@@ -1445,8 +1600,17 @@
       const newDuration = parseInt(document.getElementById("editExamDuration").value) || 15;
       const newPos = parseFloat(document.getElementById("editExamPos").value) || 1;
       const newNeg = parseFloat(document.getElementById("editExamNeg").value) || 0;
+      const jsonRaw = document.getElementById("editExamQuestionsJson").value.trim();
 
       if (!newTitle) return alert("தேர்வின் தலைப்பை உள்ளிடவும்!");
+
+      let questionsArr = [];
+      try {
+        questionsArr = JSON.parse(jsonRaw);
+        if (!Array.isArray(questionsArr)) throw new Error("JSON ஒரு Array [...] வடிவில் இருக்க வேண்டும்!");
+      } catch (err) {
+        return alert("❌ வினாக்கள் JSON வடிவில் பிழை உள்ளது: " + err.message);
+      }
 
       saveBtn.disabled = true;
       saveBtn.innerText = "சேமிக்கப்படுகிறது...";
@@ -1465,7 +1629,9 @@
           is_demo: newDemo,
           duration_minutes: newDuration,
           positive_marks: newPos,
-          negative_marks: newNeg
+          negative_marks: newNeg,
+          total_marks: questionsArr.length * newPos,
+          questions: questionsArr
         })
         .eq("id", examId);
 
@@ -1475,7 +1641,7 @@
       if (error) {
         alert("திருத்துவதில் பிழை: " + error.message);
       } else {
-        alert("✅ தேர்வு விவரங்கள் வெற்றிகரமாக மாற்றப்பட்டன!");
+        alert("✅ தேர்வு விவரங்கள் மற்றும் JSON வினாக்கள் வெற்றிகரமாக மாற்றப்பட்டன!");
         closeEditExamModal();
         await loadExamsList();
       }
@@ -1513,6 +1679,80 @@
         alert(`✅ "${name}" வெற்றிகரமாக அனுமதிக்கப்பட்டார்!\nபிரிவு: ${formattedTarget} | ${medium === "TAMIL" ? "தமிழ் வழி" : medium === "ENGLISH" ? "English Medium" : "இரு மொழியும்"}`);
         document.getElementById("newStudentName").value = "";
         document.getElementById("newStudentPhone").value = "";
+        await loadPaidStudents();
+      }
+    }
+
+    function openEditStudentModal(id) {
+      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+        return alert("❌ உங்களுக்கு மாணவர் விவரங்களைத் திருத்தும் அதிகாரம் இல்லை!");
+      }
+      const student = allPaidStudents.find(s => String(s.id) === String(id));
+      if (!student) return alert("மாணவர் விவரங்கள் கிடைக்கவில்லை!");
+
+      const rawTarget = String(student.target_exam || "BOARD [General]").trim();
+      const match = rawTarget.match(/^([A-Z]+)\s*\[([^\]]+)\]/i);
+      const parsedTarget = match ? match[1].toUpperCase() : (rawTarget.split(" ")[0] || "BOARD").toUpperCase();
+      const parsedBatch = match ? match[2].trim() : "General";
+
+      document.getElementById("editStudentId").value = student.id;
+      document.getElementById("editStudentName").value = student.student_name || "";
+      document.getElementById("editStudentPhone").value = student.phone_number || "";
+      document.getElementById("editStudentTarget").value = ["BOARD", "NEET", "JEE", "ALL"].includes(parsedTarget) ? parsedTarget : "BOARD";
+      document.getElementById("editStudentGrade").value = String(student.grade != null ? student.grade : 12);
+      document.getElementById("editStudentMedium").value = String(student.medium || "TAMIL").toUpperCase();
+      updateEditStudentBatchOptions(parsedBatch);
+
+      document.getElementById("editStudentModal").style.display = "flex";
+    }
+
+    function closeEditStudentModal() {
+      document.getElementById("editStudentModal").style.display = "none";
+    }
+
+    async function handleSaveStudentEdit(e) {
+      e.preventDefault();
+      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+        return alert("❌ உங்களுக்கு மாணவர் விவரங்களைத் திருத்தும் அதிகாரம் இல்லை!");
+      }
+
+      const saveBtn = document.getElementById("saveStudentEditBtn");
+      const id = document.getElementById("editStudentId").value;
+      const name = document.getElementById("editStudentName").value.trim();
+      const phone = document.getElementById("editStudentPhone").value.trim().replace(/\D/g, "");
+      const target = document.getElementById("editStudentTarget").value;
+      const grade = parseInt(document.getElementById("editStudentGrade").value);
+      const medium = document.getElementById("editStudentMedium").value;
+      const batch = document.getElementById("editStudentBatch").value || "General";
+
+      if (!name || phone.length !== 10) {
+        return alert("சரியான மாணவர் பெயர் மற்றும் 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்!");
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.innerText = "சேமிக்கப்படுகிறது...";
+
+      const formattedTarget = `${target} [${batch}]`;
+
+      const { error } = await supabaseClient
+        .from("paid_students")
+        .update({
+          student_name: name,
+          phone_number: phone,
+          target_exam: formattedTarget,
+          grade: grade,
+          medium: medium
+        })
+        .eq("id", id);
+
+      saveBtn.disabled = false;
+      saveBtn.innerText = "💾 சேமி (Save Student)";
+
+      if (error) {
+        alert("மாணவர் விவரம் மாற்றுவதில் பிழை: " + error.message);
+      } else {
+        alert(`✅ "${name}" விவரங்கள் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டன!`);
+        closeEditStudentModal();
         await loadPaidStudents();
       }
     }
@@ -1611,6 +1851,7 @@
             <td class="p-3">${medBadge}</td>
             <td class="p-3 text-slate-500">${new Date(s.created_at).toLocaleDateString("ta-IN")}</td>
             <td class="p-3 text-right space-x-2 whitespace-nowrap">
+              ${canManageStudents ? `<button type="button" onclick="openEditStudentModal('${s.id}')" class="text-amber-800 hover:underline font-bold text-xs">✏️ திருத்து</button>` : ''}
               ${canManageStudents ? `<button type="button" onclick="updateStudentMedium('${s.id}', '${medUpper}')" class="text-indigo-700 hover:underline font-bold text-xs">🌐 Medium</button>` : ''}
               ${canManageStudents ? `<button type="button" onclick="removePaidStudent('${s.id}', '${s.student_name}')" class="text-rose-600 hover:underline font-bold text-xs">நீக்கு</button>` : '<span class="text-slate-400 text-[11px]">View only</span>'}
             </td>
