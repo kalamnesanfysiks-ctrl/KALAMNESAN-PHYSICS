@@ -52,7 +52,8 @@ function getSavedStudentProfile() {
           roll_number: String(roll || "").trim(),
           phone_number: String(phone || "").trim(),
           grade: parsed?.grade ?? "",
-          medium: parsed?.medium ?? ""
+          medium: parsed?.medium ?? "",
+          target_exam: parsed?.target_exam ?? "ALL"
         };
       }
     } catch (_) {}
@@ -72,6 +73,7 @@ export class KalamnesanNav {
       subject: null,
       subfolder: null
     };
+    this.student = getSavedStudentProfile();
   }
 
   saveNavState() {
@@ -122,30 +124,61 @@ export class KalamnesanNav {
     await this.loadDemoExams();
   }
 
+  // மாணவரின் அனுமதிக்குரிய Track-களை மட்டும் வடிகட்டும் லாஜிக்
+  getAllowedTracks() {
+    const allTracks = Object.entries(TRACK_CONFIG);
+    if (!this.student) return allTracks;
+
+    const sGrade = String(this.student.grade || "").trim();
+    const sExam = String(this.student.target_exam || "").toUpperCase().trim();
+
+    // ஆசிரியர் அல்லது வரம்பற்ற அனுமதி (0 அல்லது ALL)
+    if (sGrade === "0" || sExam === "ALL" || !sGrade) {
+      return allTracks;
+    }
+
+    return allTracks.filter(([key]) => {
+      if (sGrade === "10" && key === "10th") return true;
+      if (sGrade === "11" && key === "11th") return true;
+      if (sGrade === "12" && key === "12th") return true;
+      if (sGrade === "9" && key === "9th") return true;
+      if (["6", "7", "8"].includes(sGrade) && key === "6_8") return true;
+      if (sExam.includes("TRB") && (key === "ug_trb" || key === "pg_trb")) return true;
+      if (sExam.includes("TET") && key === "tet") return true;
+      if (sExam.includes("TNPSC") && key === "tnpsc") return true;
+      return false;
+    });
+  }
+
   renderStudentDashboardStrip() {
-    const student = getSavedStudentProfile();
-    if (student) {
+    if (this.student) {
+      const gradeText = this.student.grade && this.student.grade !== "0" ? `வகுப்பு: ${this.student.grade}` : "அனைத்து வகுப்புகளும்";
+      const medText = this.student.medium && this.student.medium !== "ALL" ? (this.student.medium === "ta" ? "தமிழ் வழி" : "English Medium") : "அனைத்து மொழி வழியும்";
+
       return `
-        <section class="bg-white border border-indigo-200 rounded-3xl p-4 md:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+        <section class="bg-gradient-to-r from-indigo-900 to-indigo-950 text-white rounded-3xl p-5 md:p-6 shadow-xl border border-indigo-700/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 text-[11px] font-extrabold px-3 py-0.5 rounded-full">
               <span>🎓</span>
-              <span>மாணவர் முகப்பு (Student Home)</span>
+              <span>தனிப்பயன் மாணவர் முகப்பு (Student Space)</span>
             </div>
-            <h3 class="text-base md:text-lg font-extrabold text-slate-900">
-              வணக்கம், ${escapeHtml(student.student_name)}
+            <h3 class="text-lg md:text-xl font-extrabold text-amber-300">
+              வணக்கம், ${escapeHtml(this.student.student_name)}!
             </h3>
-            <p class="text-xs text-slate-600 font-semibold">
-              ${student.roll_number ? `பதிவு எண்: <span class="text-slate-800">${escapeHtml(student.roll_number)}</span>` : ""}
-              ${student.roll_number && student.grade ? " • " : ""}
-              ${student.grade ? `பிரிவு: <span class="text-slate-800">${escapeHtml(student.grade)}</span>` : ""}
-              ${student.medium ? ` • <span class="text-slate-800">${escapeHtml(student.medium)}</span>` : ""}
+            <p class="text-xs text-indigo-200 font-medium">
+              ${this.student.roll_number ? `பதிவு எண்: <span class="text-white font-bold">${escapeHtml(this.student.roll_number)}</span> • ` : ""}
+              அனுமதிக்கப்பட்ட பிரிவு: <span class="text-white font-bold">${escapeHtml(gradeText)}</span> • 
+              <span>${escapeHtml(medText)}</span>
             </p>
           </div>
           <div class="flex items-center gap-2.5 flex-wrap">
             <button type="button" id="knOpenStudentResultsBtn"
-              class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow cursor-pointer">
-              📊 என் தேர்வு முடிவுகள்
+              class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl transition shadow flex items-center gap-1.5 cursor-pointer">
+              <span>📊</span> அலகு வாரியான முடிவுகள் (Unit-wise)
+            </button>
+            <button type="button" id="knResetStudentSessionBtn"
+              class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer">
+              வெளியேறு (Logout)
             </button>
           </div>
         </section>
@@ -153,16 +186,16 @@ export class KalamnesanNav {
     }
 
     return `
-      <section class="bg-white border border-slate-200 rounded-3xl p-4 md:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
-          <h3 class="text-base font-extrabold text-slate-900">📊 மாணவர் முடிவுகள் (Student Name Wise)</h3>
+          <h3 class="text-base font-extrabold text-slate-900">📊 மாணவர் அலகு வாரியான தேர்வு முடிவுகள்</h3>
           <p class="text-xs text-slate-600">
-            உங்கள் பெயர் அல்லது பதிவு எண்ணைக் கொண்டு முந்தைய தேர்வு மதிப்பெண்களைப் பார்க்கலாம்.
+            மாணவர் பெயர் அல்லது பதிவு எண்ணைப் பயன்படுத்தி வகுப்பு மற்றும் அலகு வாரியான முடிவுகளைக் காணலாம்.
           </p>
         </div>
         <button type="button" id="knOpenStudentResultsBtn"
-          class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow shrink-0 cursor-pointer">
-          முடிவுகளைத் தேடு
+          class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow shrink-0 cursor-pointer">
+          முடிவுகளைப் பார்
         </button>
       </section>
     `;
@@ -170,6 +203,8 @@ export class KalamnesanNav {
 
   renderHomePage() {
     if (!this.container) return;
+    const allowedTracks = this.getAllowedTracks();
+
     this.container.innerHTML = `
       <div class="kn-nav-wrapper">
         ${this.renderStudentDashboardStrip()}
@@ -185,11 +220,19 @@ export class KalamnesanNav {
         </section>
 
         <section class="kn-tracks-section">
-          <div class="kn-section-header">
-            <h3>📚 வகுப்புகள் & தேர்வுகள் (Choose Category)</h3>
+          <div class="kn-section-header flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3>📚 ${this.student ? "உங்களுக்கான தேர்வுப் பிரிவுகள் (Your Tracks)" : "வகுப்புகள் & தேர்வுகள் (Choose Category)"}</h3>
+              <p>${this.student ? "உங்கள் அனுமதிக்குரிய தேர்வுகள் மட்டும் வரிசைப்படுத்தப்பட்டுள்ளன" : "நீங்கள் தேர்வு எழுத வேண்டிய வகுப்பைத் தேர்ந்தெடுக்கவும்"}</p>
+            </div>
+            ${this.student && allowedTracks.length !== Object.keys(TRACK_CONFIG).length ? `
+              <button type="button" id="knShowAllTracksBtn" class="text-xs text-indigo-600 hover:underline font-bold">
+                அனைத்துப் பிரிவுகளையும் காட்டு ▾
+              </button>
+            ` : ""}
           </div>
-          <div class="kn-track-grid">
-            ${Object.entries(TRACK_CONFIG).map(([key, item]) => `
+          <div class="kn-track-grid" id="knTracksGridContainer">
+            ${allowedTracks.map(([key, item]) => `
               <div class="kn-track-card" data-track="${key}">
                 <h4>${item.label_en}</h4>
                 <span>${item.label_ta}</span>
@@ -202,7 +245,28 @@ export class KalamnesanNav {
     `;
 
     document.getElementById("knOpenStudentResultsBtn")?.addEventListener("click", () => {
-      this.openStudentResultsModal();
+      this.openUnitWiseResultsModal();
+    });
+
+    document.getElementById("knResetStudentSessionBtn")?.addEventListener("click", () => {
+      localStorage.removeItem("kn_verified_student_v1");
+      sessionStorage.removeItem("kn_verified_student_v1");
+      window.location.reload();
+    });
+
+    document.getElementById("knShowAllTracksBtn")?.addEventListener("click", () => {
+      const grid = document.getElementById("knTracksGridContainer");
+      if (!grid) return;
+      grid.innerHTML = Object.entries(TRACK_CONFIG).map(([key, item]) => `
+        <div class="kn-track-card" data-track="${key}">
+          <h4>${item.label_en}</h4>
+          <span>${item.label_ta}</span>
+          <span class="kn-track-arrow">➔</span>
+        </div>
+      `).join("");
+      grid.querySelectorAll(".kn-track-card").forEach((card) => {
+        card.addEventListener("click", () => this.selectTrack(card.dataset.track));
+      });
     });
 
     this.container.querySelectorAll(".kn-track-card").forEach((card) => {
@@ -210,19 +274,19 @@ export class KalamnesanNav {
     });
   }
 
-  async queryStudentSubmissionsByName(searchQuery) {
-    const clean = String(searchQuery || "").trim();
-    if (!clean || !this.supabase || !this.supabase.from) return [];
+  // --- UNIT-WISE & INDIVIDUAL STUDENT RESULTS MODAL ---
+  async fetchStudentResultsData(query) {
+    if (!this.supabase || !this.supabase.from) return [];
+    const clean = String(query || "").trim();
+    const candidateTables = ["exam_submissions", "submissions", "results", "student_results"];
 
-    const candidateTables = ["exam_submissions", "submissions", "student_results", "results"];
     for (const table of candidateTables) {
       try {
-        const { data, error } = await this.supabase
-          .from(table)
-          .select("*")
-          .or(`student_name.ilike.%${clean}%,roll_number.ilike.%${clean}%`)
-          .limit(30);
-
+        let q = this.supabase.from(table).select("*");
+        if (clean) {
+          q = q.or(`student_name.ilike.%${clean}%,roll_number.ilike.%${clean}%,phone_number.ilike.%${clean}%`);
+        }
+        const { data, error } = await q.order("created_at", { ascending: false }).limit(60);
         if (!error && Array.isArray(data) && data.length > 0) {
           return data;
         }
@@ -231,33 +295,51 @@ export class KalamnesanNav {
     return [];
   }
 
-  openStudentResultsModal() {
-    const saved = getSavedStudentProfile();
-    const initialName = saved?.student_name && saved.student_name !== "மாணவர்"
-      ? saved.student_name
-      : (saved?.roll_number || "");
+  openUnitWiseResultsModal() {
+    const defaultSearch = this.student?.student_name && this.student.student_name !== "மாணவர்"
+      ? this.student.student_name
+      : (this.student?.roll_number || "");
 
     const modal = document.createElement("div");
     modal.className = "kn-modal-overlay";
     modal.innerHTML = `
-      <div class="kn-modal-box">
+      <div class="kn-modal-box max-w-3xl w-full">
         <div class="kn-modal-header">
-          <h4>📊 மாணவர் வாரியான தேர்வு முடிவுகள்</h4>
+          <h4>📊 மாணவர் & அலகு வாரியான தேர்வு முடிவுகள் (Unit-wise Results)</h4>
           <button type="button" class="kn-modal-close">✖</button>
         </div>
-        <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-          <div class="flex gap-2 flex-col sm:flex-row">
-            <input id="knStudentResultInput" type="text" value="${escapeHtml(initialName)}"
-              placeholder="மாணவர் பெயர் அல்லது Roll No உள்ளிடவும்..."
-              class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-indigo-600" />
-            <button type="button" id="knSearchStudentResultsBtn"
-              class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
-              தேடு
-            </button>
+        <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+          
+          <!-- Filters Area -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2 flex gap-2">
+              <input id="knResultSearchInput" type="text" value="${escapeHtml(defaultSearch)}"
+                placeholder="மாணவர் பெயர் / Roll No / Phone உள்ளிடவும்..."
+                class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-xs md:text-sm focus:outline-none focus:border-indigo-600" />
+              <button type="button" id="knResultSearchBtn"
+                class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+                தேடு
+              </button>
+            </div>
+            <div>
+              <select id="knClassFilterSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-600 bg-white">
+                <option value="ALL">அனைத்து வகுப்புகளும் (All Classes)</option>
+                <option value="12">Class 12</option>
+                <option value="11">Class 11</option>
+                <option value="10">Class 10</option>
+                <option value="9">Class 9</option>
+                <option value="6-8">Class 6–8</option>
+                <option value="TRB">UG / PG TRB</option>
+                <option value="TNPSC">TNPSC / TET</option>
+              </select>
+            </div>
           </div>
-          <div id="knStudentResultsBody" class="text-sm text-slate-600">
-            பெயர் அல்லது பதிவு எண்ணைக் கொடுத்து "தேடு" அழுத்தவும்.
+
+          <!-- Results Summary & Grouping Area -->
+          <div id="knResultsDynamicContainer" class="text-sm text-slate-600 pt-2">
+            பெயர் அல்லது பதிவு எண்ணைக் கொடுத்து "தேடு" பொத்தானை அழுத்தவும்.
           </div>
+
         </div>
       </div>
     `;
@@ -268,60 +350,114 @@ export class KalamnesanNav {
       if (e.target === modal) closeModal();
     });
 
-    const inputEl = modal.querySelector("#knStudentResultInput");
-    const searchBtn = modal.querySelector("#knSearchStudentResultsBtn");
-    const bodyEl = modal.querySelector("#knStudentResultsBody");
+    const searchInput = modal.querySelector("#knResultSearchInput");
+    const searchBtn = modal.querySelector("#knResultSearchBtn");
+    const classFilter = modal.querySelector("#knClassFilterSelect");
+    const container = modal.querySelector("#knResultsDynamicContainer");
 
-    const runSearch = async () => {
-      const q = inputEl.value.trim();
-      if (!q) {
-        bodyEl.innerHTML = `<p class="text-xs text-rose-600 font-semibold">தயவுசெய்து மாணவர் பெயர் அல்லது Roll Number உள்ளிடவும்.</p>`;
+    let loadedRows = [];
+
+    const renderGroupedResults = () => {
+      const selectedGrade = classFilter.value;
+      let filtered = loadedRows;
+
+      if (selectedGrade !== "ALL") {
+        filtered = filtered.filter((r) => {
+          const rowGrade = String(r.grade || "");
+          const title = String(r.exam_title || r.title || "").toUpperCase();
+          if (selectedGrade === "TRB") return title.includes("TRB");
+          if (selectedGrade === "TNPSC") return title.includes("TNPSC") || title.includes("TET");
+          if (selectedGrade === "6-8") return ["6", "7", "8"].includes(rowGrade) || title.includes("6-8");
+          return rowGrade === selectedGrade || title.includes(selectedGrade + "TH") || title.includes("CLASS " + selectedGrade);
+        });
+      }
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="kn-empty text-center py-6">தேர்வு முடிவுகள் எதுவும் கிடைக்கவில்லை.</div>`;
         return;
       }
-      bodyEl.innerHTML = `<p class="text-xs text-slate-500">முடிவுகள் தேடப்படுகின்றன...</p>`;
-      const rows = await this.queryStudentSubmissionsByName(q);
 
-      if (!rows.length) {
-        bodyEl.innerHTML = `<p class="text-xs text-slate-600">"${escapeHtml(q)}" என்ற பெயரில் பதிவு செய்யப்பட்ட தேர்வு முடிவுகள் எதுவும் கிடைக்கவில்லை.</p>`;
-        return;
+      // அலகு வாரியாக (Unit-wise grouping)
+      const unitGroups = {};
+      filtered.forEach((r) => {
+        let unitName = r.chapter_name || r.unit_name || r.sub_category || "";
+        if (!unitName) {
+          const title = String(r.exam_title || r.title || "");
+          const match = title.match(/அலகு\s*\d+|UNIT\s*\d+|CHAPTER\s*\d+/i);
+          unitName = match ? match[0].toUpperCase() : "பொது / பிற தேர்வுகள் (General / Other)";
+        }
+        if (!unitGroups[unitName]) unitGroups[unitName] = [];
+        unitGroups[unitName].push(r);
+      });
+
+      let html = `<div class="space-y-4">`;
+      for (const [unit, rows] of Object.entries(unitGroups)) {
+        html += `
+          <div class="border border-slate-200 rounded-2xl bg-slate-50 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="font-extrabold text-xs text-indigo-900 flex items-center gap-1.5">
+                <span>📖</span> ${escapeHtml(unit)}
+              </span>
+              <span class="text-[11px] font-bold bg-white text-slate-600 px-2 py-0.5 rounded-full border border-slate-200">
+                ${rows.length} தேர்வுகள்
+              </span>
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              ${rows.map((r) => {
+                const sName = r.student_name || r.name || "மாணவர்";
+                const examTitle = r.exam_title || r.title || "தேர்வு";
+                const score = r.score ?? r.marks_obtained ?? r.correct_count ?? 0;
+                const total = r.total_marks ?? r.total_questions ?? 0;
+                const percentage = total > 0 ? Math.round((Number(score) / Number(total)) * 100) : null;
+                const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString("ta-IN") : "";
+
+                return `
+                  <div class="bg-white border border-slate-200/80 rounded-xl p-3 flex items-center justify-between gap-3 shadow-xs">
+                    <div class="space-y-0.5">
+                      <div class="font-bold text-slate-900 text-xs md:text-sm">${escapeHtml(examTitle)}</div>
+                      <div class="text-[11px] text-slate-500 font-medium">
+                        ${escapeHtml(sName)} ${r.roll_number ? `(${escapeHtml(r.roll_number)})` : ""} ${dateStr ? `• ${escapeHtml(dateStr)}` : ""}
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="inline-block bg-indigo-50 border border-indigo-200 text-indigo-900 font-extrabold text-xs px-2.5 py-1 rounded-lg">
+                        ${escapeHtml(score)}${total > 0 ? ` / ${escapeHtml(total)}` : ""}
+                      </span>
+                      ${percentage !== null ? `
+                        <div class="text-[10px] font-bold ${percentage >= 60 ? "text-emerald-600" : "text-amber-600"} mt-0.5">
+                          ${percentage}%
+                        </div>
+                      ` : ""}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
       }
-
-      bodyEl.innerHTML = `
-        <div class="space-y-2.5">
-          ${rows.map((r) => {
-            const sName = r.student_name || r.name || q;
-            const title = r.exam_title || r.title || r.exam_name || "தேர்வு";
-            const score = r.score ?? r.marks_obtained ?? r.correct_count ?? "-";
-            const total = r.total_marks ?? r.total_questions ?? "";
-            const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString("ta-IN") : "";
-            return `
-              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex items-center justify-between gap-3">
-                <div>
-                  <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(sName)}</div>
-                  <div class="text-xs text-slate-600">${escapeHtml(title)}</div>
-                  ${dateStr ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(dateStr)}</div>` : ""}
-                </div>
-                <div class="text-right shrink-0">
-                  <span class="inline-block bg-indigo-100 text-indigo-800 font-extrabold text-xs px-3 py-1 rounded-lg">
-                    ${escapeHtml(score)}${total !== "" ? ` / ${escapeHtml(total)}` : ""}
-                  </span>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `;
+      html += `</div>`;
+      container.innerHTML = html;
     };
 
-    searchBtn.addEventListener("click", runSearch);
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runSearch();
+    const doSearch = async () => {
+      const q = searchInput.value.trim();
+      container.innerHTML = `<div class="kn-loading py-6 text-center">தேர்வு முடிவுகள் அலகு வாரியாகத் தொகுக்கப்படுகின்றன...</div>`;
+      loadedRows = await this.fetchStudentResultsData(q);
+      renderGroupedResults();
+    };
+
+    searchBtn.addEventListener("click", doSearch);
+    classFilter.addEventListener("change", renderGroupedResults);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") doSearch();
     });
 
     document.body.appendChild(modal);
-    if (initialName) runSearch();
+    if (defaultSearch) doSearch();
   }
 
+  // --- DEMO & EXAM FLOWS ---
   async loadDemoExams() {
     const demoGrid = document.getElementById("knDemoGrid");
     if (!demoGrid) return;
@@ -580,24 +716,12 @@ export class KalamnesanNav {
     const isChe = titleUpper.includes("(CHE)") || titleUpper.includes("CHEM") || titleUpper.includes("வேதியியல்");
     const isBio = titleUpper.includes("(BIO)") || titleUpper.includes("BIO") || titleUpper.includes("உயிரியல்");
 
-    if (subKey.includes("social")) {
-      return isSocial;
-    }
-    if (subKey.includes("tamil") || subKey.includes("english")) {
-      return isTamilOrEng;
-    }
-    if (subKey.includes("child")) {
-      return isChildDev;
-    }
-    if (subKey.includes("math")) {
-      return isMath && !isScienceOrPhy && !isSocial;
-    }
-    if (subKey.includes("chem")) {
-      return isChe && !isMath;
-    }
-    if (subKey.includes("bio")) {
-      return isBio && !isMath;
-    }
+    if (subKey.includes("social")) return isSocial;
+    if (subKey.includes("tamil") || subKey.includes("english")) return isTamilOrEng;
+    if (subKey.includes("child")) return isChildDev;
+    if (subKey.includes("math")) return isMath && !isScienceOrPhy && !isSocial;
+    if (subKey.includes("chem")) return isChe && !isMath;
+    if (subKey.includes("bio")) return isBio && !isMath;
     if (subKey.includes("sci") || subKey.includes("phy")) {
       if (isMath && !isScienceOrPhy) return false;
       if (isSocial && !isScienceOrPhy) return false;
