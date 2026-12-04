@@ -61,7 +61,7 @@ function getSavedStudentProfile() {
           phone_number: String(phone || "").trim(),
           grade: parsed?.grade ?? "",
           medium: parsed?.medium ?? "",
-          target_exam: parsed?.target_exam ?? "ALL"
+          target_exam: parsed?.target_exam ?? ""
         };
       }
     } catch (_) {}
@@ -122,8 +122,42 @@ export class KalamnesanNav {
     }
   }
 
+  async syncStudentWithDb() {
+    if (!this.student || !this.supabase || !this.supabase.from) return;
+    const phone = this.student.phone_number;
+    const roll = this.student.roll_number;
+    if (!phone && !roll) return;
+
+    try {
+      let q = this.supabase.from("paid_students").select("*");
+      if (phone && roll) {
+        q = q.or(`phone_number.eq.${phone},roll_number.eq.${roll}`);
+      } else if (phone) {
+        q = q.eq("phone_number", phone);
+      } else {
+        q = q.eq("roll_number", roll);
+      }
+
+      const { data, error } = await q.maybeSingle();
+      if (!error && data) {
+        this.student.student_name = data.student_name || this.student.student_name;
+        this.student.grade = data.grade != null ? data.grade : this.student.grade;
+        this.student.medium = data.medium || this.student.medium;
+        this.student.target_exam = data.target_exam || this.student.target_exam;
+        this.student.roll_number = data.roll_number || this.student.roll_number;
+        this.student.phone_number = data.phone_number || this.student.phone_number;
+
+        try {
+          localStorage.setItem("kn_verified_student_v1", JSON.stringify(this.student));
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
   async init() {
     if (!this.container) return;
+    await this.syncStudentWithDb();
+
     if (window.location.hash === "#folder" && this.restoreSavedNavState()) {
       await this.loadDemoExams();
       return;
@@ -132,35 +166,96 @@ export class KalamnesanNav {
     await this.loadDemoExams();
   }
 
+  // மாணவர் அனுமதிக்கப்பட்ட Folder-ஐ மட்டும் துல்லியமாக வடிகட்டும் ஃபங்ஷன்
   getAllowedTracks() {
     const allTracks = Object.entries(TRACK_CONFIG);
     if (!this.student) return allTracks;
 
-    const sGrade = String(this.student.grade || "").trim();
-    const sExam = String(this.student.target_exam || "").toUpperCase().trim();
+    const rawGrade = String(this.student.grade ?? "").trim();
+    const rawExam = String(this.student.target_exam ?? "").toUpperCase().trim();
 
-    if (sGrade === "0" || sExam === "ALL" || !sGrade) {
+    // ஆசிரியர் அல்லது முழு அனுமதி (0 அல்லது ALL என நேரடியாகக் குறிப்பிடப்பட்டிருந்தால் மட்டும்)
+    if (rawGrade === "0" || rawExam === "ALL_ACCESS" || rawExam === "FULL") {
       return allTracks;
     }
 
-    return allTracks.filter(([key]) => {
-      if (sGrade === "10" && key === "10th") return true;
-      if (sGrade === "11" && key === "11th") return true;
-      if (sGrade === "12" && key === "12th") return true;
-      if (sGrade === "9" && key === "9th") return true;
-      if (["6", "7", "8"].includes(sGrade) && key === "6_8") return true;
-      if (sExam.includes("TRB") && (key === "ug_trb" || key === "pg_trb")) return true;
-      if (sExam.includes("TET") && key === "tet") return true;
-      if (sExam.includes("TNPSC") && key === "tnpsc") return true;
+    const matched = allTracks.filter(([key]) => {
+      // 10-ஆம் வகுப்பு அனுமதி
+      if (
+        rawGrade === "10" ||
+        rawExam.includes("10-A") ||
+        rawExam.includes("10-B") ||
+        rawExam.includes("10TH") ||
+        rawExam.includes("[10")
+      ) {
+        return key === "10th";
+      }
+
+      // 12-ஆம் வகுப்பு அனுமதி
+      if (
+        rawGrade === "12" ||
+        rawExam.includes("12-A") ||
+        rawExam.includes("12-B") ||
+        rawExam.includes("12TH") ||
+        rawExam.includes("[12")
+      ) {
+        return key === "12th";
+      }
+
+      // 11-ஆம் வகுப்பு அனுமதி
+      if (
+        rawGrade === "11" ||
+        rawExam.includes("11-A") ||
+        rawExam.includes("11-B") ||
+        rawExam.includes("11TH") ||
+        rawExam.includes("[11")
+      ) {
+        return key === "11th";
+      }
+
+      // 9-ஆம் வகுப்பு அனுமதி
+      if (
+        rawGrade === "9" ||
+        rawExam.includes("9-A") ||
+        rawExam.includes("9-B") ||
+        rawExam.includes("9TH") ||
+        rawExam.includes("[9")
+      ) {
+        return key === "9th";
+      }
+
+      // 6 முதல் 8-ஆம் வகுப்பு அனுமதி
+      if (
+        ["6", "7", "8"].includes(rawGrade) ||
+        rawExam.includes("6-8") ||
+        rawExam.includes("MIDDLE") ||
+        rawExam.includes("NMMS")
+      ) {
+        return key === "6_8";
+      }
+
+      // TRB அனுமதி
+      if (rawExam.includes("PG TRB") || rawExam.includes("PG_TRB")) return key === "pg_trb";
+      if (rawExam.includes("UG TRB") || rawExam.includes("UG_TRB")) return key === "ug_trb";
+      if (rawExam.includes("TRB")) return key === "ug_trb" || key === "pg_trb";
+
+      // TET அனுமதி
+      if (rawExam.includes("TET")) return key === "tet";
+
+      // TNPSC அனுமதி
+      if (rawExam.includes("TNPSC") || rawExam.includes("GROUP")) return key === "tnpsc";
+
       return false;
     });
+
+    return matched.length > 0 ? matched : allTracks;
   }
 
   renderStudentDashboardStrip() {
     if (this.student) {
       const gradeText = this.student.grade && String(this.student.grade) !== "0"
         ? `வகுப்பு: ${this.student.grade}`
-        : "அனைத்து வகுப்புகளும்";
+        : (this.student.target_exam || "அனுமதிக்கப்பட்ட பிரிவு");
       const medText = normalizeMediumLabel(this.student.medium);
 
       return `
@@ -230,8 +325,8 @@ export class KalamnesanNav {
         <section class="kn-tracks-section">
           <div class="kn-section-header flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h3>📚 ${this.student ? "உங்களுக்கான தேர்வுப் பிரிவுகள் (Your Tracks)" : "வகுப்புகள் & தேர்வுகள் (Choose Category)"}</h3>
-              <p>${this.student ? "உங்கள் அனுமதிக்குரிய தேர்வுகள் மட்டும் வரிசைப்படுத்தப்பட்டுள்ளன" : "நீங்கள் தேர்வு எழுத வேண்டிய வகுப்பைத் தேர்ந்தெடுக்கவும்"}</p>
+              <h3>📚 ${this.student ? "உங்களுக்கான தேர்வுப் பிரிவு (Your Course)" : "வகுப்புகள் & தேர்வுகள் (Choose Category)"}</h3>
+              <p>${this.student ? "நீங்கள் அனுமதிக்கப்பட்ட பாடத்திட்டம் மட்டும் கீழே கொடுக்கப்பட்டுள்ளது" : "நீங்கள் தேர்வு எழுத வேண்டிய வகுப்பைத் தேர்ந்தெடுக்கவும்"}</p>
             </div>
             ${this.student && allowedTracks.length !== Object.keys(TRACK_CONFIG).length ? `
               <button type="button" id="knShowAllTracksBtn" class="text-xs text-indigo-600 hover:underline font-bold">
@@ -328,7 +423,7 @@ export class KalamnesanNav {
         .from("exam_submissions")
         .select("*");
       if (clean) {
-        qFallback = qFallback.ilike("student_name", `%${clean}%`);
+        qFallback = qFallback.or(`student_name.ilike.%${clean}%,roll_number.ilike.%${clean}%,phone_number.ilike.%${clean}%`);
       }
       const { data, error } = await qFallback.order("submitted_at", { ascending: false }).limit(60);
       if (!error && Array.isArray(data) && data.length > 0) {
@@ -340,9 +435,7 @@ export class KalamnesanNav {
   }
 
   openUnitWiseResultsModal() {
-    const defaultSearch = this.student?.student_name && this.student.student_name !== "மாணவர்"
-      ? this.student.student_name
-      : (this.student?.roll_number || "");
+    const defaultSearch = this.student?.roll_number || (this.student?.student_name && this.student.student_name !== "மாணவர்" ? this.student.student_name : "");
 
     const modal = document.createElement("div");
     modal.className = "kn-modal-overlay";
