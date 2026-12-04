@@ -15,7 +15,39 @@ export const TRACK_CONFIG = {
       { id: "physics", label_en: "Physics", label_ta: "இயற்பியல்" },
       { id: "chemistry", label_en: "Chemistry", label_ta: "வேதியியல்" },
       { id: "biology", label_en: "Biology", label_ta: "உயிரியல்" },
-      { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" }
+      { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" },
+      { id: "social_science", label_en: "Social Science", label_ta: "சமூக அறிவியல்" }
+    ]
+  },
+  "9th": {
+    label_en: "9th Standard",
+    label_ta: "9-ஆம் வகுப்பு",
+    allowed_mediums: ["ta", "en"],
+    default_medium: "ta",
+    streams: [
+      { id: "tn_board", label_en: "State Board TN", label_ta: "தமிழ்நாடு மாநிலப் பாடத்திட்டம்", mediums: ["ta", "en"] },
+      { id: "foundation", label_en: "Foundation / Bridge", label_ta: "அடிப்படைப் பயிற்சி", mediums: ["ta", "en"] }
+    ],
+    subjects: [
+      { id: "science", label_en: "Science", label_ta: "அறிவியல்" },
+      { id: "physics", label_en: "Physics", label_ta: "இயற்பியல்" },
+      { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" },
+      { id: "social_science", label_en: "Social Science", label_ta: "சமூக அறிவியல்" }
+    ]
+  },
+  "6_8": {
+    label_en: "Class 6–8 (Middle School)",
+    label_ta: "6 முதல் 8-ஆம் வகுப்பு",
+    allowed_mediums: ["ta", "en"],
+    default_medium: "ta",
+    streams: [
+      { id: "tn_board", label_en: "State Board TN", label_ta: "தமிழ்நாடு மாநிலப் பாடத்திட்டம்", mediums: ["ta", "en"] },
+      { id: "nmms_foundation", label_en: "NMMS & Science Foundation", label_ta: "NMMS & அறிவியல் அடிப்படை", mediums: ["ta", "en"] }
+    ],
+    subjects: [
+      { id: "science", label_en: "General Science", label_ta: "பொது அறிவியல்" },
+      { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" },
+      { id: "social_science", label_en: "Social Science", label_ta: "சமூக அறிவியல்" }
     ]
   },
   "11th": {
@@ -54,6 +86,37 @@ export const TRACK_CONFIG = {
       { id: "chemistry", label_en: "Chemistry", label_ta: "வேதியியல்" },
       { id: "biology", label_en: "Biology", label_ta: "உயிரியல்" },
       { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" }
+    ]
+  },
+  "tet": {
+    label_en: "TNTET (Paper I & II)",
+    label_ta: "TNTET ஆசிரியர் தகுதித் தேர்வு",
+    allowed_mediums: ["ta", "en"],
+    default_medium: "ta",
+    streams: [
+      { id: "tet_paper_2", label_en: "TET Paper II (Science / Maths)", label_ta: "TET தாள் II (அறிவியல் / கணிதம்)", mediums: ["ta", "en"] },
+      { id: "tet_paper_1", label_en: "TET Paper I", label_ta: "TET தாள் I", mediums: ["ta", "en"] }
+    ],
+    subjects: [
+      { id: "science", label_en: "Science & Physics", label_ta: "அறிவியல் & இயற்பியல்" },
+      { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" },
+      { id: "child_dev", label_en: "Child Development & Pedagogy", label_ta: "உளவியல் & கற்பித்தல் முறை" }
+    ]
+  },
+  "tnpsc": {
+    label_en: "TNPSC (Groups 1, 2 & 4)",
+    label_ta: "TNPSC குரூப் 1, 2 & 4",
+    allowed_mediums: ["ta", "en"],
+    default_medium: "ta",
+    streams: [
+      { id: "tnpsc_group_4", label_en: "Group 4 & VAO", label_ta: "குரூப் 4 & VAO", mediums: ["ta", "en"] },
+      { id: "tnpsc_group_2", label_en: "Group 2 & 2A", label_ta: "குரூப் 2 & 2A", mediums: ["ta", "en"] },
+      { id: "tnpsc_group_1", label_en: "Group 1", label_ta: "குரூப் 1", mediums: ["ta", "en"] }
+    ],
+    subjects: [
+      { id: "general_science", label_en: "General Science (Physics & Bio)", label_ta: "பொது அறிவியல்" },
+      { id: "tamil_english", label_en: "General Tamil / English", label_ta: "பொதுத் தமிழ் / ஆங்கிலம்" },
+      { id: "general_studies", label_en: "General Studies & Aptitude", label_ta: "பொது அறிவு & திறனறிவு" }
     ]
   },
   "ug_trb": {
