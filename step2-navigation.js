@@ -36,6 +36,14 @@ function getQuestionCount(questions) {
   return 0;
 }
 
+function normalizeMediumLabel(rawMedium) {
+  const m = String(rawMedium || "").trim().toLowerCase();
+  if (!m || m === "all" || m === "both") return "அனைத்து மொழி வழியும்";
+  if (["ta", "tamil", "tm", "தமிழ்", "tamil medium"].includes(m)) return "தமிழ் வழி";
+  if (["en", "english", "em", "english medium"].includes(m)) return "English Medium";
+  return rawMedium;
+}
+
 function getSavedStudentProfile() {
   const keys = ["kn_verified_student_v1", "kn_student_session_v1", "kn_active_student"];
   for (const key of keys) {
@@ -124,7 +132,6 @@ export class KalamnesanNav {
     await this.loadDemoExams();
   }
 
-  // மாணவரின் அனுமதிக்குரிய Track-களை மட்டும் வடிகட்டும் லாஜிக்
   getAllowedTracks() {
     const allTracks = Object.entries(TRACK_CONFIG);
     if (!this.student) return allTracks;
@@ -132,7 +139,6 @@ export class KalamnesanNav {
     const sGrade = String(this.student.grade || "").trim();
     const sExam = String(this.student.target_exam || "").toUpperCase().trim();
 
-    // ஆசிரியர் அல்லது வரம்பற்ற அனுமதி (0 அல்லது ALL)
     if (sGrade === "0" || sExam === "ALL" || !sGrade) {
       return allTracks;
     }
@@ -152,8 +158,10 @@ export class KalamnesanNav {
 
   renderStudentDashboardStrip() {
     if (this.student) {
-      const gradeText = this.student.grade && this.student.grade !== "0" ? `வகுப்பு: ${this.student.grade}` : "அனைத்து வகுப்புகளும்";
-      const medText = this.student.medium && this.student.medium !== "ALL" ? (this.student.medium === "ta" ? "தமிழ் வழி" : "English Medium") : "அனைத்து மொழி வழியும்";
+      const gradeText = this.student.grade && String(this.student.grade) !== "0"
+        ? `வகுப்பு: ${this.student.grade}`
+        : "அனைத்து வகுப்புகளும்";
+      const medText = normalizeMediumLabel(this.student.medium);
 
       return `
         <section class="bg-gradient-to-r from-indigo-900 to-indigo-950 text-white rounded-3xl p-5 md:p-6 shadow-xl border border-indigo-700/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -274,7 +282,6 @@ export class KalamnesanNav {
     });
   }
 
-  // --- UNIT-WISE & INDIVIDUAL STUDENT RESULTS MODAL ---
   async fetchStudentResultsData(query) {
     if (!this.supabase || !this.supabase.from) return [];
     const clean = String(query || "").trim();
@@ -284,7 +291,7 @@ export class KalamnesanNav {
       try {
         let q = this.supabase.from(table).select("*");
         if (clean) {
-          q = q.or(`student_name.ilike.%${clean}%,roll_number.ilike.%${clean}%,phone_number.ilike.%${clean}%`);
+          q = q.ilike("student_name", `%${clean}%`);
         }
         const { data, error } = await q.order("created_at", { ascending: false }).limit(60);
         if (!error && Array.isArray(data) && data.length > 0) {
@@ -292,6 +299,23 @@ export class KalamnesanNav {
         }
       } catch (_) {}
     }
+
+    if (clean) {
+      for (const table of candidateTables) {
+        try {
+          const { data, error } = await this.supabase
+            .from(table)
+            .select("*")
+            .ilike("roll_number", `%${clean}%`)
+            .order("created_at", { ascending: false })
+            .limit(60);
+          if (!error && Array.isArray(data) && data.length > 0) {
+            return data;
+          }
+        } catch (_) {}
+      }
+    }
+
     return [];
   }
 
@@ -309,12 +333,10 @@ export class KalamnesanNav {
           <button type="button" class="kn-modal-close">✖</button>
         </div>
         <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-          
-          <!-- Filters Area -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="sm:col-span-2 flex gap-2">
               <input id="knResultSearchInput" type="text" value="${escapeHtml(defaultSearch)}"
-                placeholder="மாணவர் பெயர் / Roll No / Phone உள்ளிடவும்..."
+                placeholder="மாணவர் பெயர் அல்லது Roll No உள்ளிடவும்..."
                 class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-xs md:text-sm focus:outline-none focus:border-indigo-600" />
               <button type="button" id="knResultSearchBtn"
                 class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
@@ -335,11 +357,9 @@ export class KalamnesanNav {
             </div>
           </div>
 
-          <!-- Results Summary & Grouping Area -->
           <div id="knResultsDynamicContainer" class="text-sm text-slate-600 pt-2">
             பெயர் அல்லது பதிவு எண்ணைக் கொடுத்து "தேடு" பொத்தானை அழுத்தவும்.
           </div>
-
         </div>
       </div>
     `;
@@ -377,7 +397,6 @@ export class KalamnesanNav {
         return;
       }
 
-      // அலகு வாரியாக (Unit-wise grouping)
       const unitGroups = {};
       filtered.forEach((r) => {
         let unitName = r.chapter_name || r.unit_name || r.sub_category || "";
@@ -457,7 +476,6 @@ export class KalamnesanNav {
     if (defaultSearch) doSearch();
   }
 
-  // --- DEMO & EXAM FLOWS ---
   async loadDemoExams() {
     const demoGrid = document.getElementById("knDemoGrid");
     if (!demoGrid) return;
