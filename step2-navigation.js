@@ -285,36 +285,54 @@ export class KalamnesanNav {
   async fetchStudentResultsData(query) {
     if (!this.supabase || !this.supabase.from) return [];
     const clean = String(query || "").trim();
-    const candidateTables = ["exam_submissions", "submissions", "results", "student_results"];
 
-    for (const table of candidateTables) {
-      try {
-        let q = this.supabase.from(table).select("*");
-        if (clean) {
-          q = q.ilike("student_name", `%${clean}%`);
-        }
-        const { data, error } = await q.order("created_at", { ascending: false }).limit(60);
-        if (!error && Array.isArray(data) && data.length > 0) {
-          return data;
-        }
-      } catch (_) {}
-    }
+    try {
+      let q = this.supabase
+        .from("exam_submissions")
+        .select(`
+          id,
+          exam_id,
+          student_name,
+          roll_number,
+          phone_number,
+          grade,
+          total_questions,
+          correct_count,
+          wrong_count,
+          total_marks_obtained,
+          maximum_marks,
+          percentage,
+          submitted_at,
+          exams (
+            title,
+            exam_title,
+            chapter_name,
+            sub_category
+          )
+        `);
 
-    if (clean) {
-      for (const table of candidateTables) {
-        try {
-          const { data, error } = await this.supabase
-            .from(table)
-            .select("*")
-            .ilike("roll_number", `%${clean}%`)
-            .order("created_at", { ascending: false })
-            .limit(60);
-          if (!error && Array.isArray(data) && data.length > 0) {
-            return data;
-          }
-        } catch (_) {}
+      if (clean) {
+        q = q.or(`student_name.ilike.%${clean}%,roll_number.ilike.%${clean}%,phone_number.ilike.%${clean}%`);
       }
-    }
+
+      const { data, error } = await q.order("submitted_at", { ascending: false }).limit(60);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        return data;
+      }
+    } catch (_) {}
+
+    try {
+      let qFallback = this.supabase
+        .from("exam_submissions")
+        .select("*");
+      if (clean) {
+        qFallback = qFallback.ilike("student_name", `%${clean}%`);
+      }
+      const { data, error } = await qFallback.order("submitted_at", { ascending: false }).limit(60);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        return data;
+      }
+    } catch (_) {}
 
     return [];
   }
@@ -384,8 +402,8 @@ export class KalamnesanNav {
       if (selectedGrade !== "ALL") {
         filtered = filtered.filter((r) => {
           const rowGrade = String(r.grade || "");
-          const title = String(r.exam_title || r.title || "").toUpperCase();
-          if (selectedGrade === "TRB") return title.includes("TRB");
+          const title = String(r.exams?.exam_title || r.exams?.title || r.exam_title || r.title || "").toUpperCase();
+          if (selectedGrade === "TRB") return title.includes("TRB") || rowGrade.includes("TRB");
           if (selectedGrade === "TNPSC") return title.includes("TNPSC") || title.includes("TET");
           if (selectedGrade === "6-8") return ["6", "7", "8"].includes(rowGrade) || title.includes("6-8");
           return rowGrade === selectedGrade || title.includes(selectedGrade + "TH") || title.includes("CLASS " + selectedGrade);
@@ -399,11 +417,11 @@ export class KalamnesanNav {
 
       const unitGroups = {};
       filtered.forEach((r) => {
-        let unitName = r.chapter_name || r.unit_name || r.sub_category || "";
+        let unitName = r.exams?.chapter_name || r.exams?.sub_category || r.chapter_name || r.unit_name || "";
         if (!unitName) {
-          const title = String(r.exam_title || r.title || "");
+          const title = String(r.exams?.exam_title || r.exams?.title || r.exam_title || r.title || "");
           const match = title.match(/அலகு\s*\d+|UNIT\s*\d+|CHAPTER\s*\d+/i);
-          unitName = match ? match[0].toUpperCase() : "பொது / பிற தேர்வுகள் (General / Other)";
+          unitName = match ? match[0].toUpperCase() : "பொது / அலகு வாரியான தேர்வுகள்";
         }
         if (!unitGroups[unitName]) unitGroups[unitName] = [];
         unitGroups[unitName].push(r);
@@ -424,11 +442,14 @@ export class KalamnesanNav {
             <div class="grid grid-cols-1 gap-2">
               ${rows.map((r) => {
                 const sName = r.student_name || r.name || "மாணவர்";
-                const examTitle = r.exam_title || r.title || "தேர்வு";
-                const score = r.score ?? r.marks_obtained ?? r.correct_count ?? 0;
-                const total = r.total_marks ?? r.total_questions ?? 0;
-                const percentage = total > 0 ? Math.round((Number(score) / Number(total)) * 100) : null;
-                const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString("ta-IN") : "";
+                const examTitle = r.exams?.exam_title || r.exams?.title || r.exam_title || r.title || "தேர்வு";
+                const score = r.total_marks_obtained ?? r.score ?? r.marks_obtained ?? r.correct_count ?? 0;
+                const total = r.maximum_marks ?? r.total_marks ?? r.total_questions ?? 0;
+                const pct = r.percentage != null
+                  ? Math.round(Number(r.percentage))
+                  : (total > 0 ? Math.round((Number(score) / Number(total)) * 100) : null);
+                const rawDate = r.submitted_at || r.created_at;
+                const dateStr = rawDate ? new Date(rawDate).toLocaleDateString("ta-IN") : "";
 
                 return `
                   <div class="bg-white border border-slate-200/80 rounded-xl p-3 flex items-center justify-between gap-3 shadow-xs">
@@ -442,9 +463,9 @@ export class KalamnesanNav {
                       <span class="inline-block bg-indigo-50 border border-indigo-200 text-indigo-900 font-extrabold text-xs px-2.5 py-1 rounded-lg">
                         ${escapeHtml(score)}${total > 0 ? ` / ${escapeHtml(total)}` : ""}
                       </span>
-                      ${percentage !== null ? `
-                        <div class="text-[10px] font-bold ${percentage >= 60 ? "text-emerald-600" : "text-amber-600"} mt-0.5">
-                          ${percentage}%
+                      ${pct !== null ? `
+                        <div class="text-[10px] font-bold ${pct >= 60 ? "text-emerald-600" : "text-amber-600"} mt-0.5">
+                          ${pct}%
                         </div>
                       ` : ""}
                     </div>
