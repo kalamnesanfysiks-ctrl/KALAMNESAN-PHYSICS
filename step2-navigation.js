@@ -299,6 +299,7 @@ export class KalamnesanNav {
           total_questions,
           correct_count,
           wrong_count,
+          unattended_count,
           total_marks_obtained,
           maximum_marks,
           percentage,
@@ -307,7 +308,8 @@ export class KalamnesanNav {
             title,
             exam_title,
             chapter_name,
-            sub_category
+            sub_category,
+            grade
           )
         `);
 
@@ -354,7 +356,7 @@ export class KalamnesanNav {
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="sm:col-span-2 flex gap-2">
               <input id="knResultSearchInput" type="text" value="${escapeHtml(defaultSearch)}"
-                placeholder="மாணவர் பெயர் அல்லது Roll No உள்ளிடவும்..."
+                placeholder="மாணவர் பெயர் / Roll No / Phone உள்ளிடவும்..."
                 class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-xs md:text-sm focus:outline-none focus:border-indigo-600" />
               <button type="button" id="knResultSearchBtn"
                 class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
@@ -401,7 +403,7 @@ export class KalamnesanNav {
 
       if (selectedGrade !== "ALL") {
         filtered = filtered.filter((r) => {
-          const rowGrade = String(r.grade || "");
+          const rowGrade = String(r.grade || r.exams?.grade || "");
           const title = String(r.exams?.exam_title || r.exams?.title || r.exam_title || r.title || "").toUpperCase();
           if (selectedGrade === "TRB") return title.includes("TRB") || rowGrade.includes("TRB");
           if (selectedGrade === "TNPSC") return title.includes("TNPSC") || title.includes("TET");
@@ -443,11 +445,11 @@ export class KalamnesanNav {
               ${rows.map((r) => {
                 const sName = r.student_name || r.name || "மாணவர்";
                 const examTitle = r.exams?.exam_title || r.exams?.title || r.exam_title || r.title || "தேர்வு";
-                const score = r.total_marks_obtained ?? r.score ?? r.marks_obtained ?? r.correct_count ?? 0;
-                const total = r.maximum_marks ?? r.total_marks ?? r.total_questions ?? 0;
-                const pct = r.percentage != null
+                const score = r.total_marks_obtained ?? r.correct_count ?? 0;
+                const total = r.maximum_marks ?? r.total_questions ?? 0;
+                const pct = r.percentage != null && r.percentage !== ""
                   ? Math.round(Number(r.percentage))
-                  : (total > 0 ? Math.round((Number(score) / Number(total)) * 100) : null);
+                  : (Number(total) > 0 ? Math.round((Number(score) / Number(total)) * 100) : null);
                 const rawDate = r.submitted_at || r.created_at;
                 const dateStr = rawDate ? new Date(rawDate).toLocaleDateString("ta-IN") : "";
 
@@ -458,10 +460,15 @@ export class KalamnesanNav {
                       <div class="text-[11px] text-slate-500 font-medium">
                         ${escapeHtml(sName)} ${r.roll_number ? `(${escapeHtml(r.roll_number)})` : ""} ${dateStr ? `• ${escapeHtml(dateStr)}` : ""}
                       </div>
+                      ${r.correct_count != null ? `
+                        <div class="text-[10px] text-slate-400">
+                          சரி: ${escapeHtml(r.correct_count)} • தவறு: ${escapeHtml(r.wrong_count ?? 0)} • விடுபட்டவை: ${escapeHtml(r.unattended_count ?? 0)}
+                        </div>
+                      ` : ""}
                     </div>
                     <div class="text-right shrink-0">
                       <span class="inline-block bg-indigo-50 border border-indigo-200 text-indigo-900 font-extrabold text-xs px-2.5 py-1 rounded-lg">
-                        ${escapeHtml(score)}${total > 0 ? ` / ${escapeHtml(total)}` : ""}
+                        ${escapeHtml(score)}${Number(total) > 0 ? ` / ${escapeHtml(total)}` : ""}
                       </span>
                       ${pct !== null ? `
                         <div class="text-[10px] font-bold ${pct >= 60 ? "text-emerald-600" : "text-amber-600"} mt-0.5">
