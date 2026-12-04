@@ -124,29 +124,51 @@ export class KalamnesanNav {
 
   async syncStudentWithDb() {
     if (!this.student || !this.supabase || !this.supabase.from) return;
-    const phone = this.student.phone_number;
-    const roll = this.student.roll_number;
-    if (!phone && !roll) return;
+    const phone = String(this.student.phone_number || "").trim();
+    const roll = String(this.student.roll_number || "").trim();
+    const name = String(this.student.student_name || "").trim();
+    if (!phone && !roll && !name) return;
 
     try {
-      let q = this.supabase.from("paid_students").select("*");
-      if (phone && roll) {
-        q = q.or(`phone_number.eq.${phone},roll_number.eq.${roll}`);
-      } else if (phone) {
-        q = q.eq("phone_number", phone);
-      } else {
-        q = q.eq("roll_number", roll);
+      let rows = [];
+      if (phone) {
+        const { data } = await this.supabase
+          .from("paid_students")
+          .select("*")
+          .eq("phone_number", phone)
+          .limit(1);
+        if (Array.isArray(data) && data.length > 0) rows = data;
       }
 
-      const { data, error } = await q.maybeSingle();
-      if (!error && data) {
-        this.student.student_name = data.student_name || this.student.student_name;
-        this.student.grade = data.grade != null ? data.grade : this.student.grade;
-        this.student.medium = data.medium || this.student.medium;
-        this.student.target_exam = data.target_exam || this.student.target_exam;
-        this.student.roll_number = data.roll_number || this.student.roll_number;
-        this.student.phone_number = data.phone_number || this.student.phone_number;
+      if (rows.length === 0 && roll) {
+        const { data } = await this.supabase
+          .from("paid_students")
+          .select("*")
+          .ilike("roll_number", roll)
+          .limit(1);
+        if (Array.isArray(data) && data.length > 0) rows = data;
+      }
 
+      if (rows.length === 0 && name && name !== "மாணவர்") {
+        const { data } = await this.supabase
+          .from("paid_students")
+          .select("*")
+          .ilike("student_name", `%${name}%`)
+          .limit(1);
+        if (Array.isArray(data) && data.length > 0) rows = data;
+      }
+
+      if (rows.length > 0) {
+        const dbRow = rows[0];
+        this.student = {
+          ...this.student,
+          student_name: dbRow.student_name || this.student.student_name,
+          roll_number: dbRow.roll_number || this.student.roll_number,
+          phone_number: dbRow.phone_number || this.student.phone_number,
+          grade: dbRow.grade != null ? String(dbRow.grade) : this.student.grade,
+          medium: dbRow.medium || this.student.medium,
+          target_exam: dbRow.target_exam || this.student.target_exam
+        };
         try {
           localStorage.setItem("kn_verified_student_v1", JSON.stringify(this.student));
         } catch (_) {}
@@ -166,7 +188,7 @@ export class KalamnesanNav {
     await this.loadDemoExams();
   }
 
-  // மாணவர் அனுமதிக்கப்பட்ட Folder-ஐ மட்டும் துல்லியமாக வடிகட்டும் ஃபங்ஷன்
+  // மாணவர் அனுமதிக்கப்பட்ட Folder-ஐ மட்டும் கடுமையாக வடிகட்டும் ஃபங்ஷன்
   getAllowedTracks() {
     const allTracks = Object.entries(TRACK_CONFIG);
     if (!this.student) return allTracks;
@@ -174,13 +196,11 @@ export class KalamnesanNav {
     const rawGrade = String(this.student.grade ?? "").trim();
     const rawExam = String(this.student.target_exam ?? "").toUpperCase().trim();
 
-    // ஆசிரியர் அல்லது முழு அனுமதி (0 அல்லது ALL என நேரடியாகக் குறிப்பிடப்பட்டிருந்தால் மட்டும்)
     if (rawGrade === "0" || rawExam === "ALL_ACCESS" || rawExam === "FULL") {
       return allTracks;
     }
 
     const matched = allTracks.filter(([key]) => {
-      // 10-ஆம் வகுப்பு அனுமதி
       if (
         rawGrade === "10" ||
         rawExam.includes("10-A") ||
@@ -191,7 +211,6 @@ export class KalamnesanNav {
         return key === "10th";
       }
 
-      // 12-ஆம் வகுப்பு அனுமதி
       if (
         rawGrade === "12" ||
         rawExam.includes("12-A") ||
@@ -202,7 +221,6 @@ export class KalamnesanNav {
         return key === "12th";
       }
 
-      // 11-ஆம் வகுப்பு அனுமதி
       if (
         rawGrade === "11" ||
         rawExam.includes("11-A") ||
@@ -213,7 +231,6 @@ export class KalamnesanNav {
         return key === "11th";
       }
 
-      // 9-ஆம் வகுப்பு அனுமதி
       if (
         rawGrade === "9" ||
         rawExam.includes("9-A") ||
@@ -224,7 +241,6 @@ export class KalamnesanNav {
         return key === "9th";
       }
 
-      // 6 முதல் 8-ஆம் வகுப்பு அனுமதி
       if (
         ["6", "7", "8"].includes(rawGrade) ||
         rawExam.includes("6-8") ||
@@ -234,21 +250,19 @@ export class KalamnesanNav {
         return key === "6_8";
       }
 
-      // TRB அனுமதி
       if (rawExam.includes("PG TRB") || rawExam.includes("PG_TRB")) return key === "pg_trb";
       if (rawExam.includes("UG TRB") || rawExam.includes("UG_TRB")) return key === "ug_trb";
       if (rawExam.includes("TRB")) return key === "ug_trb" || key === "pg_trb";
 
-      // TET அனுமதி
       if (rawExam.includes("TET")) return key === "tet";
-
-      // TNPSC அனுமதி
       if (rawExam.includes("TNPSC") || rawExam.includes("GROUP")) return key === "tnpsc";
 
       return false;
     });
 
-    return matched.length > 0 ? matched : allTracks;
+    if (matched.length > 0) return matched;
+    if (!rawGrade && !rawExam) return allTracks;
+    return [];
   }
 
   renderStudentDashboardStrip() {
@@ -335,13 +349,15 @@ export class KalamnesanNav {
             ` : ""}
           </div>
           <div class="kn-track-grid" id="knTracksGridContainer">
-            ${allowedTracks.map(([key, item]) => `
+            ${allowedTracks.length > 0 ? allowedTracks.map(([key, item]) => `
               <div class="kn-track-card" data-track="${key}">
                 <h4>${item.label_en}</h4>
                 <span>${item.label_ta}</span>
                 <span class="kn-track-arrow">➔</span>
               </div>
-            `).join("")}
+            `).join("") : `
+              <div class="kn-empty">உங்கள் அனுமதிக்குரிய பிரிவுகள் எதுவும் ஒதுக்கப்படவில்லை. ஆசிரியரைத் தொடர்பு கொள்ளவும்.</div>
+            `}
           </div>
         </section>
       </div>
