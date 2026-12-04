@@ -193,9 +193,10 @@
     .kn-modal-box {
       background: #ffffff;
       border-radius: 20px;
-      max-width: 640px;
+      max-width: 720px;
       width: 100%;
       overflow: hidden;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
     }
 
     .kn-modal-header {
@@ -205,6 +206,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+    }
+
+    .kn-modal-header h4 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
     }
 
     .kn-modal-close {
@@ -213,6 +221,7 @@
       border: none;
       font-size: 16px;
       cursor: pointer;
+      padding: 2px 6px;
     }
   </style>
 </head>
@@ -249,7 +258,9 @@
         ⚛
       </div>
       <h1 class="text-2xl md:text-3xl font-extrabold text-amber-300 tracking-wide">KALAMNESAN PHYSICS</h1>
-      <p class="text-sm md:text-base text-indigo-100 mt-1 font-medium">இணையவழி இயற்பியல் தேர்வு மையம் (10th, 11th, 12th, UG &amp; PG TRB)</p>
+      <p class="text-sm md:text-base text-indigo-100 mt-1 font-medium">
+        இணையவழி இயற்பியல் தேர்வு மையம் (10th, 9th, 6–8, 11th, 12th, TET, TNPSC, UG &amp; PG TRB)
+      </p>
       <div class="inline-block mt-4 bg-white/10 backdrop-blur-sm border border-white/20 text-indigo-200 text-xs px-4 py-1.5 rounded-full font-semibold">
         வழங்குபவர்: M. RAMESH, M.Sc., B.Ed., முதுகலை இயற்பியல் ஆசிரியர்
       </div>
@@ -342,17 +353,15 @@
   <script type="module">
     import { KalamnesanNav } from "./step2-navigation.js";
 
-    if (window.supabaseClient) {
-      const nav = new KalamnesanNav({
-        containerId: "knPortalRoot",
-        supabaseClient: window.supabaseClient,
-        onStartExam: (examId, meta) => {
-          const demoParam = meta && meta.isDemo ? "&demo=1" : "";
-          window.location.href = `exam.html?id=${encodeURIComponent(examId)}${demoParam}`;
-        }
-      });
-      nav.init();
-    }
+    const nav = new KalamnesanNav({
+      containerId: "knPortalRoot",
+      supabaseClient: window.supabaseClient || null,
+      onStartExam: (examId, meta) => {
+        const demoParam = meta && meta.isDemo ? "&demo=1" : "";
+        window.location.href = `exam.html?id=${encodeURIComponent(examId)}${demoParam}`;
+      }
+    });
+    nav.init();
   </script>
 
   <script>
