@@ -532,6 +532,14 @@
     const examId = urlParams.get('id');
     const isDemoMode = urlParams.get('demo') === '1';
 
+    function escapeHtmlText(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function getExamHierarchyInfo(examRow) {
       const mainType = String(examRow?.exam_type || 'BOARD').toUpperCase();
       let subCode = String(examRow?.sub_category || examRow?.chapter_name || 'GENERAL').toUpperCase();
@@ -1133,7 +1141,7 @@
     }
 
     function startTimer(durationMinutes) {
-      let remainingSeconds = durationMinutes * 60;
+      let remainingSeconds = Math.max(1, (parseInt(durationMinutes, 10) || 15) * 60);
       const timerEl = document.getElementById('timeLeft');
       const timerBox = document.getElementById('timerBox');
       const warningBanner = document.getElementById('timeWarningBanner');
@@ -1141,11 +1149,18 @@
 
       if (timerInterval) clearInterval(timerInterval);
 
+      const renderClock = (sec) => {
+        const safeSec = Math.max(0, sec);
+        const mins = Math.floor(safeSec / 60);
+        const secs = safeSec % 60;
+        if (timerEl) timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      };
+
+      renderClock(remainingSeconds);
+
       timerInterval = setInterval(() => {
         remainingSeconds--;
-        const mins = Math.floor(remainingSeconds / 60);
-        const secs = remainingSeconds % 60;
-        if (timerEl) timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        renderClock(remainingSeconds);
 
         if (remainingSeconds <= 300 && remainingSeconds > 0) {
           if (timerBox) timerBox.className = "bg-rose-600 text-white border-2 border-rose-300 px-3 py-1.5 rounded-xl text-sm font-mono font-black flex items-center gap-2 animate-pulse shadow-lg";
@@ -1244,11 +1259,14 @@
         confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
       }
 
+      const gradeVal = examData?.grade != null ? String(examData.grade) : (studentInfo.grade ? String(studentInfo.grade) : null);
+
       client.from('exam_submissions').insert([{
         exam_id: examData ? examData.id : null,
         student_name: studentInfo.name || 'மாணவர்',
         roll_number: studentInfo.roll || 'N/A',
         phone_number: studentInfo.phone || '0000000000',
+        grade: gradeVal,
         total_questions: questionsList.length,
         total_marks_obtained: totalScore,
         maximum_marks: maxMarks,
@@ -1333,8 +1351,8 @@
         }
 
         body.innerHTML = rows.map((r) => {
-          const eTitle = titleMap[r.exam_id] || r.exam_title || 'இயற்பியல் தேர்வு';
-          const dt = r.submitted_at ? new Date(r.submitted_at).toLocaleString('ta-IN') : '-';
+          const eTitle = escapeHtmlText(titleMap[r.exam_id] || r.exam_title || 'இயற்பியல் தேர்வு');
+          const dt = r.submitted_at ? escapeHtmlText(new Date(r.submitted_at).toLocaleString('ta-IN')) : '-';
           return `
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
               <div class="space-y-1">
@@ -1403,7 +1421,7 @@
           <div class="flex items-center justify-between mb-1">
             <span class="text-xs font-bold text-slate-400">${isEnglish ? 'Question' : 'வினா'} ${idx + 1}</span>
             <div class="flex items-center gap-2">
-              <a href="${doubtLink}" target="_blank" class="text-[11px] bg-slate-700/80 hover:bg-emerald-700 text-slate-300 hover:text-white px-2.5 py-0.5 rounded-lg border border-slate-600 transition flex items-center gap-1">
+              <a href="${doubtLink}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-slate-700/80 hover:bg-emerald-700 text-slate-300 hover:text-white px-2.5 py-0.5 rounded-lg border border-slate-600 transition flex items-center gap-1">
                 <span>💬</span> ஆசிரியரிடம் கேட்க
               </a>
               ${statusBadge}
@@ -1499,7 +1517,7 @@
                   `📊 *சதவீதம்:* ${percentText}%0A%0A` +
                   `✨ _கலாம்நேசன் இயற்பியல் தேர்வுத் தளத்தில் கலந்துகொண்டு சிறப்பான தேர்ச்சியைப் பெற்றுள்ளார்!_`;
 
-      window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank', 'noopener,noreferrer');
     }
 
     function reattemptExam() {
@@ -1554,8 +1572,8 @@
             <div class="inline-block px-3 py-1 bg-gradient-to-r ${badges[idx].color} text-slate-950 font-black text-[11px] rounded-full mx-auto mb-2 uppercase">
               ${badges[idx].medal}
             </div>
-            <h4 class="font-bold text-white text-sm truncate">${st.student_name}</h4>
-            <p class="text-[10px] font-mono text-slate-400">பதிவு எண்: ${st.roll_number || '-'}</p>
+            <h4 class="font-bold text-white text-sm truncate">${escapeHtmlText(st.student_name)}</h4>
+            <p class="text-[10px] font-mono text-slate-400">பதிவு எண்: ${escapeHtmlText(st.roll_number || '-')}</p>
             <div class="mt-3 pt-2 border-t border-slate-800 flex justify-around text-xs">
               <div><span class="block text-[10px] text-slate-400">மதிப்பெண்</span><span class="font-bold ${badges[idx].text}">${st.total_marks_obtained}/${st.maximum_marks}</span></div>
               <div><span class="block text-[10px] text-slate-400">சதவீதம்</span><span class="font-bold text-emerald-400">${st.percentage}%</span></div>
