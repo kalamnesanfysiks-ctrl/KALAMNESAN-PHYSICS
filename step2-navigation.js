@@ -79,6 +79,7 @@ export class KalamnesanNav {
       stream: null,
       medium: null,
       subject: null,
+      socialSubtopic: null,
       subfolder: null
     };
     this.student = getSavedStudentProfile();
@@ -101,10 +102,15 @@ export class KalamnesanNav {
         stream: saved.stream || null,
         medium: saved.medium || null,
         subject: saved.subject || null,
+        socialSubtopic: saved.socialSubtopic || null,
         subfolder: saved.subfolder || null
       };
       if (this.state.subfolder) {
         this.loadTestList();
+        return true;
+      }
+      if (this.state.subject === "social_science" && !this.state.socialSubtopic) {
+        this.renderSocialSubtopics();
         return true;
       }
       if (this.state.subject) {
@@ -188,7 +194,6 @@ export class KalamnesanNav {
     await this.loadDemoExams();
   }
 
-  // மாணவர் அனுமதிக்கப்பட்ட Folder-ஐ மட்டும் கடுமையாக வடிகட்டும் ஃபங்ஷன்
   getAllowedTracks() {
     const allTracks = Object.entries(TRACK_CONFIG);
     if (!this.student) return allTracks;
@@ -686,6 +691,7 @@ export class KalamnesanNav {
     this.state.stream = null;
     this.state.medium = null;
     this.state.subject = null;
+    this.state.socialSubtopic = null;
     this.state.subfolder = null;
     this.saveNavState();
 
@@ -816,22 +822,78 @@ export class KalamnesanNav {
     this.container.querySelectorAll(".kn-subject-card").forEach((c) => {
       c.addEventListener("click", () => {
         this.state.subject = c.dataset.sub;
+        this.state.socialSubtopic = null;
+        this.state.subfolder = null;
+        this.saveNavState();
+        if (this.state.subject === "social_science") {
+          this.renderSocialSubtopics();
+        } else {
+          this.renderSubfolders();
+        }
+      });
+    });
+  }
+
+  renderSocialSubtopics() {
+    if (!this.container) return;
+    const cfg = TRACK_CONFIG[this.state.track];
+    const socialObj = (cfg?.subjects || []).find((s) => s.id === "social_science");
+    const subtopics = Array.isArray(socialObj?.social_subtopics) ? socialObj.social_subtopics : [];
+
+    this.container.innerHTML = `
+      <div class="kn-nav-wrapper">
+        <button type="button" class="kn-back-btn" id="knBackSocialParent">← Back</button>
+        <h3>சமூக அறிவியல் பிரிவைத் தேர்ந்தெடுக்கவும் (Social Science)</h3>
+        <div class="kn-track-grid">
+          ${subtopics.map((st) => `
+            <div class="kn-subject-card" data-social-sub="${st.id}">
+              <h4>${this.state.medium === "ta" ? st.label_ta : st.label_en}</h4>
+              <span class="text-xs text-slate-500 mt-1 block">${this.state.medium === "ta" ? st.label_en : st.label_ta}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("knBackSocialParent").onclick = () => {
+      this.state.subject = null;
+      this.state.socialSubtopic = null;
+      this.saveNavState();
+      this.renderSubjects();
+    };
+
+    this.container.querySelectorAll(".kn-subject-card").forEach((c) => {
+      c.addEventListener("click", () => {
+        this.state.socialSubtopic = c.dataset.socialSub;
+        this.state.subfolder = null;
         this.saveNavState();
         this.renderSubfolders();
       });
     });
   }
 
+  isMapAllowedForCurrentSelection() {
+    if (this.state.subject !== "social_science") return false;
+    const cfg = TRACK_CONFIG[this.state.track];
+    const socialObj = (cfg?.subjects || []).find((s) => s.id === "social_science");
+    const subtopicObj = (socialObj?.social_subtopics || []).find((st) => st.id === this.state.socialSubtopic);
+    return !!(subtopicObj && subtopicObj.map_enabled);
+  }
+
   renderSubfolders() {
     if (!this.container) return;
     this.state.subfolder = null;
     this.saveNavState();
+
+    const mapAllowed = this.isMapAllowedForCurrentSelection();
+    const visibleFolders = SUBFOLDERS.filter((f) => f.id !== "map" || mapAllowed);
+
     this.container.innerHTML = `
       <div class="kn-nav-wrapper">
         <button type="button" class="kn-back-btn" id="knBackFolderParent">← Back</button>
         <h3>பிரிவைத் தேர்ந்தெடுக்கவும் (Select Test Folder)</h3>
         <div class="kn-folder-grid">
-          ${SUBFOLDERS.map((f) => `
+          ${visibleFolders.map((f) => `
             <div class="kn-subfolder-card" data-folder="${f.id}">
               <span class="kn-f-icon">${f.icon}</span>
               <h4>${this.state.medium === "ta" ? f.label_ta : f.label_en}</h4>
@@ -840,7 +902,15 @@ export class KalamnesanNav {
         </div>
       </div>
     `;
-    document.getElementById("knBackFolderParent").onclick = () => this.renderSubjects();
+    document.getElementById("knBackFolderParent").onclick = () => {
+      if (this.state.subject === "social_science") {
+        this.state.socialSubtopic = null;
+        this.saveNavState();
+        this.renderSocialSubtopics();
+      } else {
+        this.renderSubjects();
+      }
+    };
     this.container.querySelectorAll(".kn-subfolder-card").forEach((c) => {
       c.addEventListener("click", () => {
         this.state.subfolder = c.dataset.folder;
@@ -855,7 +925,7 @@ export class KalamnesanNav {
     if (!subKey) return true;
 
     const titleUpper = String(examRow.exam_title || examRow.title || "").toUpperCase();
-    const isSocial = titleUpper.includes("SOCIAL") || titleUpper.includes("சமூக") || titleUpper.includes("HISTORY") || titleUpper.includes("GEOGRAPHY") || titleUpper.includes("POLITY") || titleUpper.includes("ECONOMICS");
+    const isSocial = titleUpper.includes("SOCIAL") || titleUpper.includes("சமூக") || titleUpper.includes("HISTORY") || titleUpper.includes("வரலாறு") || titleUpper.includes("GEOGRAPHY") || titleUpper.includes("புவியியல்") || titleUpper.includes("CIVICS") || titleUpper.includes("குடிமையியல்") || titleUpper.includes("POLITY") || titleUpper.includes("ECONOMICS") || titleUpper.includes("பொருளாதாரம்");
     const isMath = titleUpper.includes("MATH") || titleUpper.includes("கணிதம்") || titleUpper.includes("APTITUDE");
     const isTamilOrEng = titleUpper.includes("TAMIL") || titleUpper.includes("தமிழ்") || titleUpper.includes("ENGLISH");
     const isChildDev = titleUpper.includes("PEDAGOGY") || titleUpper.includes("PSYCHO") || titleUpper.includes("உளவியல்");
@@ -871,7 +941,16 @@ export class KalamnesanNav {
     const isChe = titleUpper.includes("(CHE)") || titleUpper.includes("CHEM") || titleUpper.includes("வேதியியல்");
     const isBio = titleUpper.includes("(BIO)") || titleUpper.includes("BIO") || titleUpper.includes("உயிரியல்");
 
-    if (subKey.includes("social")) return isSocial;
+    if (subKey.includes("social")) {
+      if (!isSocial) return false;
+      const stKey = String(this.state.socialSubtopic || "").toLowerCase().trim();
+      if (!stKey) return true;
+      if (stKey === "history") return titleUpper.includes("HISTORY") || titleUpper.includes("வரலாறு");
+      if (stKey === "geography") return titleUpper.includes("GEOGRAPHY") || titleUpper.includes("புவியியல்");
+      if (stKey === "civics") return titleUpper.includes("CIVICS") || titleUpper.includes("குடிமையியல்") || titleUpper.includes("POLITY");
+      if (stKey === "economics") return titleUpper.includes("ECONOMICS") || titleUpper.includes("பொருளாதாரம்");
+      return true;
+    }
     if (subKey.includes("tamil") || subKey.includes("english")) return isTamilOrEng;
     if (subKey.includes("child")) return isChildDev;
     if (subKey.includes("math")) return isMath && !isScienceOrPhy && !isSocial;
@@ -939,6 +1018,9 @@ export class KalamnesanNav {
 
           const rawSub = String(e.sub_category || e.chapter_name || "").toUpperCase();
 
+          if (subfolderKey === "map") {
+            return rawSub.includes("MAP") || titleText.includes("MAP") || titleText.includes("வரைபடம்");
+          }
           if (subfolderKey === "pyq") {
             return rawSub.includes("PYQ") || titleText.includes("PYQ");
           }
@@ -948,7 +1030,7 @@ export class KalamnesanNav {
           if (subfolderKey === "revision") {
             return rawSub.includes("COMBO") || rawSub.includes("MODEL") || titleText.includes("COMBO") || titleText.includes("மாதிரி");
           }
-          return !rawSub.includes("PYQ") && !rawSub.includes("CREAT") && !rawSub.includes("COMBO") && !rawSub.includes("MODEL");
+          return !rawSub.includes("PYQ") && !rawSub.includes("CREAT") && !rawSub.includes("COMBO") && !rawSub.includes("MODEL") && !rawSub.includes("MAP");
         })
         .map((r) => ({
           ...r,
@@ -962,7 +1044,7 @@ export class KalamnesanNav {
   async loadTestList() {
     if (!this.container) return;
     this.saveNavState();
-    const folderLabel = [this.state.track, this.state.subject, this.state.subfolder].filter(Boolean).join(" / ");
+    const folderLabel = [this.state.track, this.state.subject, this.state.socialSubtopic, this.state.subfolder].filter(Boolean).join(" / ");
     this.container.innerHTML = `
       <div class="kn-nav-wrapper">
         <button type="button" class="kn-back-btn" id="knBackTestList">← Back</button>
@@ -982,19 +1064,21 @@ export class KalamnesanNav {
 
     let examsToRender = [];
 
-    try {
-      if (this.supabase && typeof this.supabase.rpc === "function") {
-        const { data, error } = await this.supabase.rpc("get_exams_by_folder", {
-          p_track: this.state.track,
-          p_subject: this.state.subject,
-          p_subfolder: this.state.subfolder,
-          p_medium: this.state.medium
-        });
-        if (!error && Array.isArray(data) && data.length > 0) {
-          examsToRender = data;
+    if (this.state.subfolder !== "map") {
+      try {
+        if (this.supabase && typeof this.supabase.rpc === "function") {
+          const { data, error } = await this.supabase.rpc("get_exams_by_folder", {
+            p_track: this.state.track,
+            p_subject: this.state.subject,
+            p_subfolder: this.state.subfolder,
+            p_medium: this.state.medium
+          });
+          if (!error && Array.isArray(data) && data.length > 0) {
+            examsToRender = data;
+          }
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
 
     if (examsToRender.length === 0) {
       examsToRender = await this.fetchLegacyMatchingExams();
