@@ -16,7 +16,17 @@ export const TRACK_CONFIG = {
       { id: "chemistry", label_en: "Chemistry", label_ta: "வேதியியல்" },
       { id: "biology", label_en: "Biology", label_ta: "உயிரியல்" },
       { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" },
-      { id: "social_science", label_en: "Social Science", label_ta: "சமூக அறிவியல்" }
+      {
+        id: "social_science",
+        label_en: "Social Science",
+        label_ta: "சமூக அறிவியல்",
+        social_subtopics: [
+          { id: "history", label_en: "History", label_ta: "வரலாறு", map_enabled: true },
+          { id: "geography", label_en: "Geography", label_ta: "புவியியல்", map_enabled: true },
+          { id: "civics", label_en: "Civics", label_ta: "குடிமையியல்", map_enabled: false },
+          { id: "economics", label_en: "Economics", label_ta: "பொருளாதாரம்", map_enabled: false }
+        ]
+      }
     ]
   },
   "9th": {
@@ -32,7 +42,17 @@ export const TRACK_CONFIG = {
       { id: "science", label_en: "Science", label_ta: "அறிவியல்" },
       { id: "physics", label_en: "Physics", label_ta: "இயற்பியல்" },
       { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" },
-      { id: "social_science", label_en: "Social Science", label_ta: "சமூக அறிவியல்" }
+      {
+        id: "social_science",
+        label_en: "Social Science",
+        label_ta: "சமூக அறிவியல்",
+        social_subtopics: [
+          { id: "history", label_en: "History", label_ta: "வரலாறு", map_enabled: true },
+          { id: "geography", label_en: "Geography", label_ta: "புவியியல்", map_enabled: true },
+          { id: "civics", label_en: "Civics", label_ta: "குடிமையியல்", map_enabled: false },
+          { id: "economics", label_en: "Economics", label_ta: "பொருளாதாரம்", map_enabled: false }
+        ]
+      }
     ]
   },
   "6_8": {
@@ -47,7 +67,17 @@ export const TRACK_CONFIG = {
     subjects: [
       { id: "science", label_en: "General Science", label_ta: "பொது அறிவியல்" },
       { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" },
-      { id: "social_science", label_en: "Social Science", label_ta: "சமூக அறிவியல்" }
+      {
+        id: "social_science",
+        label_en: "Social Science",
+        label_ta: "சமூக அறிவியல்",
+        social_subtopics: [
+          { id: "history", label_en: "History", label_ta: "வரலாறு", map_enabled: true },
+          { id: "geography", label_en: "Geography", label_ta: "புவியியல்", map_enabled: true },
+          { id: "civics", label_en: "Civics", label_ta: "குடிமையியல்", map_enabled: false },
+          { id: "economics", label_en: "Economics", label_ta: "பொருளாதாரம்", map_enabled: false }
+        ]
+      }
     ]
   },
   "11th": {
@@ -149,5 +179,6 @@ export const SUBFOLDERS = [
   { id: "unit_wise", label_en: "Unit-wise Tests", label_ta: "அலகு வாரியான தேர்வுகள்", icon: "📚" },
   { id: "pyq", label_en: "Previous Year Questions (PYQ)", label_ta: "முந்தைய ஆண்டு வினாக்கள்", icon: "🏛️" },
   { id: "created", label_en: "Kalamnesan Master Created", label_ta: "பிரத்யேகமாக உருவாக்கப்பட்டவை", icon: "✨" },
-  { id: "revision", label_en: "Quick Revision Tests", label_ta: "திருப்புதல் தேர்வுகள்", icon: "⚡" }
+  { id: "revision", label_en: "Quick Revision Tests", label_ta: "திருப்புதல் தேர்வுகள்", icon: "⚡" },
+  { id: "map", label_en: "Map Tests", label_ta: "வரைபடத் தேர்வுகள்", icon: "🗺️" }
 ];
