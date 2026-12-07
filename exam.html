@@ -282,6 +282,10 @@
         </div>
       </div>
 
+      <div id="demoFollowUpNote" class="hidden mt-5 p-3.5 bg-amber-500/10 border border-amber-400/30 rounded-2xl text-xs text-amber-200 max-w-xl mx-auto">
+        ✨ மாதிரித் தேர்வு உங்களுக்குப் பயனுள்ளதாக இருந்ததா? முழுத் தேர்வுப் பிரிவுகளில் சேர முகப்புப் பக்கத்தில் உள்ள ஆசிரியர் உதவி வழிகாட்டலைப் பார்க்கவும்.
+      </div>
+
       <div class="mt-8 flex justify-center items-center gap-3 flex-wrap">
         <button type="button" onclick="goBackToTestFolder()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-3 rounded-2xl text-xs sm:text-sm shadow-xl transition flex items-center gap-2 border border-amber-300">
           <span>←</span> பின் செல் (தேர்வுப் பட்டியல்)
@@ -526,6 +530,7 @@
     let isExamRunning = false;
     let tabSwitchWarnings = 0;
     let isAutoSubmitting = false;
+    let isSubmittingExam = false;
     let missedQuestionIndices = [];
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -720,7 +725,7 @@
     }
 
     function handleExamLeaveAttempt(source) {
-      if (!isExamRunning || isAutoSubmitting) return;
+      if (!isExamRunning || isAutoSubmitting || isSubmittingExam) return;
       tabSwitchWarnings += 1;
       logSecurityEvent('TAB_SWITCH_WARNING', { source, warning_count: tabSwitchWarnings });
 
@@ -736,6 +741,18 @@
     }
 
     function setupExamGuards() {
+      ['authStudentName', 'authStudentRoll', 'authStudentPhone'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              verifyAndShowInstructions();
+            }
+          });
+        }
+      });
+
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && isExamRunning) {
           handleExamLeaveAttempt('visibilitychange');
@@ -901,6 +918,7 @@
       isExamRunning = true;
       tabSwitchWarnings = 0;
       isAutoSubmitting = false;
+      isSubmittingExam = false;
       document.body.classList.add('exam-active-lock');
       renderExamUI();
     }
@@ -1040,7 +1058,7 @@
         let optionsHtml = '';
         qData.options.forEach((opt, optIndex) => {
           optionsHtml += `
-            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:bg-slate-700/50 cursor-pointer text-xs md:text-sm transition">
+            <label id="optLabel_${index}_${optIndex}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:bg-slate-700/50 cursor-pointer text-xs md:text-sm transition">
               <input type="radio" name="q_${index}" value="${optIndex}" onchange="selectAnswer(${index}, ${optIndex})" class="accent-amber-500 w-4 h-4">
               <span class="font-bold font-mono text-amber-400">${optionLetters[optIndex]})</span>
               <span class="text-slate-200">${opt}</span>
@@ -1087,6 +1105,16 @@
 
     function selectAnswer(qIdx, optIdx) {
       userAnswers[qIdx] = optIdx;
+      const qData = extractQuestionDetails(questionsList[qIdx], String(examData?.medium || '').toUpperCase() === 'ENGLISH');
+      qData.options.forEach((_, idx) => {
+        const lbl = document.getElementById(`optLabel_${qIdx}_${idx}`);
+        if (!lbl) return;
+        if (idx === optIdx) {
+          lbl.className = "flex items-center gap-3 p-3 rounded-xl border border-amber-400 bg-amber-500/15 cursor-pointer text-xs md:text-sm transition shadow-xs";
+        } else {
+          lbl.className = "flex items-center gap-3 p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:bg-slate-700/50 cursor-pointer text-xs md:text-sm transition";
+        }
+      });
       updateQuestionPalette();
     }
 
@@ -1182,6 +1210,7 @@
     }
 
     function confirmSubmitExam() {
+      if (isSubmittingExam) return;
       if (confirm('தேர்வை சமர்ப்பிக்க விரும்புகிறீர்களா?')) {
         isExamRunning = false;
         document.body.classList.remove('exam-active-lock');
@@ -1190,6 +1219,8 @@
     }
 
     async function submitExam() {
+      if (isSubmittingExam) return;
+      isSubmittingExam = true;
       if (timerInterval) clearInterval(timerInterval);
       isExamRunning = false;
       document.body.classList.remove('exam-active-lock');
@@ -1228,6 +1259,12 @@
       document.getElementById('timerBox').classList.add('hidden');
       const btnTop = document.getElementById('btnSubmitTop');
       if (btnTop) btnTop.classList.add('hidden');
+
+      const demoNote = document.getElementById('demoFollowUpNote');
+      if (demoNote) {
+        if (isDemoMode || examData?.is_demo) demoNote.classList.remove('hidden');
+        else demoNote.classList.add('hidden');
+      }
 
       const missedBtn = document.getElementById('btnPracticeMissed');
       if (missedBtn) {
@@ -1293,6 +1330,7 @@
       reviewMarked = {};
       tabSwitchWarnings = 0;
       isAutoSubmitting = false;
+      isSubmittingExam = false;
       isExamRunning = true;
       document.body.classList.add('exam-active-lock');
       document.getElementById('resultReviewSection').classList.add('hidden');
@@ -1526,6 +1564,7 @@
       reviewMarked = {};
       tabSwitchWarnings = 0;
       isAutoSubmitting = false;
+      isSubmittingExam = false;
       isExamRunning = true;
       document.body.classList.add('exam-active-lock');
       document.getElementById('resultReviewSection').classList.add('hidden');
