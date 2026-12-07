@@ -227,19 +227,23 @@
 
       <!-- 1️⃣ புதிய வினாத்தாள் பதிவேற்றம் -->
       <section data-admin-section="upload" style="display: none;" class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
-        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between flex-wrap gap-2">
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
             <span>📤</span> புதிய வினாத்தாள் பதிவேற்றம் (Upload Exam)
           </h2>
-          <span class="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-full">JSON Mode</span>
+          <div class="flex items-center gap-2">
+            <span id="uploadQuestionCountBadge" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-3 py-1 rounded-full">0 வினாக்கள்</span>
+            <span class="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-full">JSON Mode</span>
+          </div>
         </div>
 
         <form id="uploadForm" class="space-y-4" onsubmit="handleExamUpload(event)">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">தேர்வின் தலைப்பு *</label>
-              <input type="text" id="examTitle" required placeholder="எ.கா: Class 12 - Unit 9 MCQ Part 1 Q(1-8)"
+              <input type="text" id="examTitle" required oninput="autoDetectExamMetaFromTitle()" placeholder="எ.கா: Class 10 History Unit-1 TM / Class 12 Unit 9 EM"
                      class="w-full px-3.5 py-2.5 border rounded-xl text-sm outline-none focus:border-indigo-600">
+              <p id="autoDetectHint" class="text-[11px] text-indigo-700 mt-1 hidden"></p>
             </div>
 
             <div>
@@ -318,7 +322,7 @@
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">வினாக்கள் (JSON Format / Preview) *</label>
-            <textarea id="examQuestionsJson" rows="6" required placeholder='[{"q": "விசை சமன்பாடு என்ன?", "options": ["F=ma", "F=mv", "F=m/a", "F=0"], "ans": 0, "exp": "நியூட்டனின் இரண்டாம் விதி"}]'
+            <textarea id="examQuestionsJson" rows="6" required oninput="updateUploadJsonCount()" placeholder='[{"q": "விசை சமன்பாடு என்ன?", "options": ["F=ma", "F=mv", "F=m/a", "F=0"], "ans": 0, "exp": "நியூட்டனின் இரண்டாம் விதி"}]'
                       class="w-full px-3.5 py-2.5 border rounded-xl text-xs font-mono outline-none focus:border-indigo-600"></textarea>
           </div>
 
@@ -429,11 +433,17 @@
 
       <!-- 3️⃣ பதிவேற்றப்பட்ட தேர்வுகள் மேலாண்மை -->
       <section data-admin-section="exams" style="display: none;" class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between flex-wrap gap-2">
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
             <span>📚</span> பதிவேற்றப்பட்ட தேர்வுகள் (Published Exams)
           </h2>
-          <span id="examsCountBadge" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-full">0 தேர்வுகள்</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="examDemoOnlyBtn" onclick="toggleAdminDemoOnlyFilter()"
+                    class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 border transition">
+              🎯 Demo மட்டும்
+            </button>
+            <span id="examsCountBadge" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-full">0 தேர்வுகள்</span>
+          </div>
         </div>
 
         <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
@@ -470,6 +480,32 @@
               </button>
               <button onclick="setAdminMediumFilter('ENGLISH')" id="medFilterBtn_ENGLISH" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-200 text-slate-700 border transition">
                 🇬🇧 English Medium Only
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-slate-200">
+            <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <span>📖</span> பாடம் (Subject):
+            </span>
+            <div class="flex flex-wrap gap-1.5" id="examSubjectFilterButtons">
+              <button type="button" onclick="setAdminExamSubjectFilter('ALL')" id="examSubjBtn_ALL" class="px-3 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+                All
+              </button>
+              <button type="button" onclick="setAdminExamSubjectFilter('PHYSICS')" id="examSubjBtn_PHYSICS" class="px-3 py-1 rounded-xl text-xs font-bold bg-white hover:bg-slate-200 text-slate-700 border transition">
+                Physics
+              </button>
+              <button type="button" onclick="setAdminExamSubjectFilter('CHEMISTRY')" id="examSubjBtn_CHEMISTRY" class="px-3 py-1 rounded-xl text-xs font-bold bg-white hover:bg-slate-200 text-slate-700 border transition">
+                Chemistry
+              </button>
+              <button type="button" onclick="setAdminExamSubjectFilter('BIOLOGY')" id="examSubjBtn_BIOLOGY" class="px-3 py-1 rounded-xl text-xs font-bold bg-white hover:bg-slate-200 text-slate-700 border transition">
+                Biology
+              </button>
+              <button type="button" onclick="setAdminExamSubjectFilter('MATHS')" id="examSubjBtn_MATHS" class="px-3 py-1 rounded-xl text-xs font-bold bg-white hover:bg-slate-200 text-slate-700 border transition">
+                Maths
+              </button>
+              <button type="button" onclick="setAdminExamSubjectFilter('HISTORY')" id="examSubjBtn_HISTORY" class="px-3 py-1 rounded-xl text-xs font-bold bg-white hover:bg-slate-200 text-slate-700 border transition">
+                History
               </button>
             </div>
           </div>
@@ -534,9 +570,12 @@
       <!-- 4️⃣ மாணவர் தேர்வு முடிவுகள் -->
       <section data-admin-section="results" class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
         <div class="border-b border-slate-100 pb-3 flex items-center justify-between flex-wrap gap-3">
-          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <span>📊</span> மாணவர் தேர்வு முடிவுகள் (Student Submissions)
-          </h2>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>📊</span> மாணவர் தேர்வு முடிவுகள் (Student Submissions)
+            </h2>
+            <span id="resultsCountBadge" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-2.5 py-0.5 rounded-full">0 முடிவுகள்</span>
+          </div>
 
           <div class="flex items-center gap-2 flex-wrap">
             <select id="resultExamFilter" onchange="filterAndRenderResults()" class="px-3 py-2 border rounded-xl text-xs font-semibold outline-none focus:border-indigo-600 bg-slate-50">
@@ -549,6 +588,34 @@
               📥 இந்தத் தேர்வை மட்டும் டவுன்லோட் (Excel/CSV)
             </button>
           </div>
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2 flex-wrap flex-1 min-w-[240px]">
+            <input type="text" id="resultSearchInput" oninput="filterAndRenderResults()" placeholder="மாணவர் பெயர், Roll No அல்லது தேர்வுத் தேடுக..."
+                   class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-indigo-600 w-full sm:w-64">
+
+            <select id="resultGradeFilter" onchange="filterAndRenderResults()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-indigo-600">
+              <option value="ALL">அனைத்து வகுப்புகள்</option>
+              <option value="12">Class 12</option>
+              <option value="11">Class 11</option>
+              <option value="10">Class 10</option>
+            </select>
+
+            <select id="resultSubjectFilter" onchange="filterAndRenderResults()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-indigo-600">
+              <option value="ALL">அனைத்துப் பாடங்கள்</option>
+              <option value="PHYSICS">Physics</option>
+              <option value="CHEMISTRY">Chemistry</option>
+              <option value="BIOLOGY">Biology</option>
+              <option value="MATHS">Maths</option>
+              <option value="HISTORY">History</option>
+            </select>
+          </div>
+
+          <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer bg-white px-3 py-2 rounded-xl border border-slate-300">
+            <input type="checkbox" id="hideZeroDemoAdminToggle" onchange="filterAndRenderResults()" class="rounded text-indigo-600">
+            <span>Hide 0 / Demo / Admin</span>
+          </label>
         </div>
 
         <div class="border rounded-2xl overflow-hidden overflow-x-auto">
@@ -847,11 +914,14 @@
     let allLoadedExams = [];
     let allPaidStudents = [];
     let cachedResults = [];
+    let filteredResultsView = [];
 
     let activeAdminGradeFilter = "ALL";
     let activeAdminMediumFilter = "ALL";
+    let activeAdminSubjectFilter = "ALL";
     let activeAdminMainFilter = "ALL";
     let activeAdminSubFilter = "ALL";
+    let activeAdminDemoOnly = false;
     let activeAdminSection = "results";
 
     function switchAdminSection(secKey) {
@@ -1226,6 +1296,75 @@
       if (selectedVal) subSelect.value = selectedVal;
     }
 
+    function autoDetectExamMetaFromTitle() {
+      const titleVal = (document.getElementById("examTitle")?.value || "").trim();
+      const hintEl = document.getElementById("autoDetectHint");
+      const gradeEl = document.getElementById("examGrade");
+      const medEl = document.getElementById("examMedium");
+      if (!titleVal) {
+        if (hintEl) hintEl.classList.add("hidden");
+        return;
+      }
+
+      const upper = titleVal.toUpperCase();
+      const notes = [];
+
+      if (gradeEl) {
+        if (/\bCLASS[\s-]*10\b|\b10TH\b/i.test(upper)) {
+          gradeEl.value = "10";
+          notes.push("Class 10");
+        } else if (/\bCLASS[\s-]*11\b|\b11TH\b/i.test(upper)) {
+          gradeEl.value = "11";
+          notes.push("Class 11");
+        } else if (/\bCLASS[\s-]*12\b|\b12TH\b/i.test(upper)) {
+          gradeEl.value = "12";
+          notes.push("Class 12");
+        }
+      }
+
+      if (medEl) {
+        if (/\bEM\b|\bENGLISH\b/i.test(upper)) {
+          medEl.value = "ENGLISH";
+          notes.push("English Medium");
+        } else if (/\bTM\b|\bTAMIL\b/i.test(upper)) {
+          medEl.value = "TAMIL";
+          notes.push("தமிழ் வழி");
+        }
+      }
+
+      if (hintEl) {
+        if (notes.length > 0) {
+          hintEl.textContent = `✨ Auto-detected: ${notes.join(" • ")}`;
+          hintEl.classList.remove("hidden");
+        } else {
+          hintEl.classList.add("hidden");
+        }
+      }
+    }
+
+    function updateUploadJsonCount() {
+      const badge = document.getElementById("uploadQuestionCountBadge");
+      const raw = (document.getElementById("examQuestionsJson")?.value || "").trim();
+      if (!badge) return;
+      if (!raw) {
+        badge.textContent = "0 வினாக்கள்";
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          badge.textContent = `${parsed.length} வினாக்கள் தயார்`;
+          badge.className = "text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-3 py-1 rounded-full";
+        } else {
+          badge.textContent = "Array [...] தேவை";
+          badge.className = "text-xs bg-amber-50 text-amber-800 border border-amber-200 font-bold px-3 py-1 rounded-full";
+        }
+      } catch (_) {
+        badge.textContent = "JSON சரிபார்க்கவும்";
+        badge.className = "text-xs bg-rose-50 text-rose-700 border border-rose-200 font-bold px-3 py-1 rounded-full";
+      }
+    }
+
     function buildBatchOptionsHtml(target, grade) {
       if (target === "BOARD") {
         const g = grade || "12";
@@ -1290,6 +1429,7 @@
       updateSubCategoryOptions();
       updateStudentBatchOptions();
       updateAdminSubFilterButtons();
+      updateUploadJsonCount();
       if (currentSessionRole === "OWNER") {
         renderCoWorkersTable();
       }
@@ -1320,10 +1460,12 @@
           if (!Array.isArray(parsed)) throw new Error("JSON ஒரு Array [...] வடிவில் இருக்க வேண்டும்!");
 
           document.getElementById("examQuestionsJson").value = JSON.stringify(parsed, null, 2);
+          updateUploadJsonCount();
           alert(`✅ "${file.name}" வெற்றிகரமாகப் பெறப்பட்டது! மொத்தம் ${parsed.length} வினாக்கள் உள்ளன.`);
         } catch (err) {
           alert("❌ JSON அமைப்பில் பிழை: " + err.message);
           event.target.value = "";
+          updateUploadJsonCount();
         }
       };
 
@@ -1414,6 +1556,9 @@
         alert("தேர்வு வெற்றிகரமாக வெளியிடப்பட்டது!");
         document.getElementById("uploadForm").reset();
         updateSubCategoryOptions();
+        updateUploadJsonCount();
+        const hintEl = document.getElementById("autoDetectHint");
+        if (hintEl) hintEl.classList.add("hidden");
         await loadExamsList();
       }
     }
@@ -1457,6 +1602,61 @@
           : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-200 text-slate-700 border transition";
       });
       filterAdminExamsList();
+    }
+
+    function setAdminExamSubjectFilter(subj) {
+      activeAdminSubjectFilter = subj;
+      ["ALL", "PHYSICS", "CHEMISTRY", "BIOLOGY", "MATHS", "HISTORY"].forEach(s => {
+        const btn = document.getElementById(`examSubjBtn_${s}`);
+        if (!btn) return;
+        btn.className = (s === subj)
+          ? "px-3 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition"
+          : "px-3 py-1 rounded-xl text-xs font-bold bg-white hover:bg-slate-200 text-slate-700 border transition";
+      });
+      filterAdminExamsList();
+    }
+
+    function toggleAdminDemoOnlyFilter() {
+      activeAdminDemoOnly = !activeAdminDemoOnly;
+      const btn = document.getElementById("examDemoOnlyBtn");
+      if (btn) {
+        btn.className = activeAdminDemoOnly
+          ? "px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-slate-950 border border-amber-400 shadow-sm transition"
+          : "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 border transition";
+      }
+      filterAdminExamsList();
+    }
+
+    function detectExamSubjectTag(titleUpper) {
+      if (titleUpper.includes("HISTORY") || titleUpper.includes("வரலாறு")) return "HISTORY";
+      if (titleUpper.includes("CHEM") || titleUpper.includes("(CHE)") || titleUpper.includes("வேதியியல்")) return "CHEMISTRY";
+      if (titleUpper.includes("BIO") || titleUpper.includes("(BIO)") || titleUpper.includes("உயிரியல்")) return "BIOLOGY";
+      if (titleUpper.includes("MATH") || titleUpper.includes("கணிதம்")) return "MATHS";
+      if (titleUpper.includes("PHY") || titleUpper.includes("(PHY)") || titleUpper.includes("இயற்பியல்")) return "PHYSICS";
+      return "OTHER";
+    }
+
+    function getExamMetaMismatchWarning(examRow) {
+      const titleUpper = String(examRow.exam_title || examRow.title || "").toUpperCase();
+      const rowGrade = String(examRow.grade || "");
+      const rowMed = String(examRow.medium || "TAMIL").toUpperCase();
+      const issues = [];
+
+      const classMatch = titleUpper.match(/\bCLASS[\s-]*(10|11|12)\b|\b(10|11|12)TH\b/);
+      if (classMatch) {
+        const titleGrade = classMatch[1] || classMatch[2];
+        if (titleGrade && rowGrade && titleGrade !== rowGrade) {
+          issues.push(`Title Class ${titleGrade} ≠ Grade ${rowGrade}`);
+        }
+      }
+
+      if (/\bEM\b|\bENGLISH\b/.test(titleUpper) && rowMed === "TAMIL") {
+        issues.push("Title EM ≠ Tamil");
+      } else if (/\bTM\b|\bTAMIL\b/.test(titleUpper) && rowMed === "ENGLISH") {
+        issues.push("Title TM ≠ English");
+      }
+
+      return issues.join(" | ");
     }
 
     function setAdminMainFilter(type) {
@@ -1538,7 +1738,9 @@
       const query = (document.getElementById("adminExamSearchInput")?.value || "").toLowerCase().trim();
 
       const filtered = allLoadedExams.filter(exam => {
-        const title = (exam.exam_title || exam.title || "").toLowerCase();
+        const rawTitle = exam.exam_title || exam.title || "";
+        const title = rawTitle.toLowerCase();
+        const titleUpper = rawTitle.toUpperCase();
         const type = (exam.exam_type || "BOARD").toUpperCase();
         let sub = (exam.sub_category || exam.chapter_name || "GENERAL").toUpperCase();
         const grade = String(exam.grade || "");
@@ -1547,8 +1749,12 @@
         if (title.includes("book back") || title.includes("பாடநூல்")) sub = "BOOK_BACK";
         else if (title.includes("created") || title.includes("உள் வினா")) sub = "CREATED";
 
+        if (activeAdminDemoOnly && !exam.is_demo && !titleUpper.startsWith("DEMO")) return false;
+
         const matchGrade = (activeAdminGradeFilter === "ALL") || (grade === activeAdminGradeFilter);
         const matchMedium = (activeAdminMediumFilter === "ALL") || (medium === activeAdminMediumFilter);
+        const matchSubj = (activeAdminSubjectFilter === "ALL") || (detectExamSubjectTag(titleUpper) === activeAdminSubjectFilter);
+
         let matchMain = (activeAdminMainFilter === "ALL") || (type === activeAdminMainFilter);
         if (!matchMain && title.includes(activeAdminMainFilter.toLowerCase())) matchMain = true;
 
@@ -1557,7 +1763,7 @@
 
         const matchQuery = !query || title.includes(query) || type.toLowerCase().includes(query) || sub.toLowerCase().includes(query) || grade.includes(query) || medium.toLowerCase().includes(query);
 
-        return matchGrade && matchMedium && matchMain && matchSub && matchQuery;
+        return matchGrade && matchMedium && matchSubj && matchMain && matchSub && matchQuery;
       });
 
       renderAdminExamsTable(filtered);
@@ -1588,12 +1794,14 @@
         const isEnglish = String(exam.medium || "").toUpperCase() === "ENGLISH";
         const canEdit = currentSessionRole === "OWNER" || !!currentSessionPermissions.can_edit;
         const canDelete = currentSessionRole === "OWNER" || !!currentSessionPermissions.can_delete;
+        const mismatchText = getExamMetaMismatchWarning(exam);
 
         return `
-          <tr class="hover:bg-slate-50 transition">
+          <tr class="hover:bg-slate-50 transition ${mismatchText ? 'bg-amber-50/40' : ''}">
             <td class="p-3 font-semibold text-slate-900">
               ${exam.is_demo ? '<span class="mr-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">DEMO</span>' : ''}
               ${dTitle}
+              ${mismatchText ? `<div class="mt-1 inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">⚠️ ${mismatchText}</div>` : ''}
             </td>
             <td class="p-3">
               <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">
@@ -2080,7 +2288,11 @@
     }
 
     async function loadSubmissionsList() {
-      const { data } = await supabaseClient.from("exam_submissions").select("*").order("submitted_at", { ascending: false });
+      const { data } = await supabaseClient
+        .from("exam_submissions")
+        .select("*")
+        .order("submitted_at", { ascending: false })
+        .limit(400);
       cachedResults = data || [];
       populateExamFilterDropdown();
       filterAndRenderResults();
@@ -2105,16 +2317,66 @@
     }
 
     function filterAndRenderResults() {
-      const selectedExamId = document.getElementById("resultExamFilter").value;
+      const selectedExamId = document.getElementById("resultExamFilter")?.value || "ALL";
+      const searchQ = (document.getElementById("resultSearchInput")?.value || "").toLowerCase().trim();
+      const gradeFilter = document.getElementById("resultGradeFilter")?.value || "ALL";
+      const subjFilter = document.getElementById("resultSubjectFilter")?.value || "ALL";
+      const hideZeroDemoAdmin = !!document.getElementById("hideZeroDemoAdminToggle")?.checked;
       const tbody = document.getElementById("resultsTable");
+      const badge = document.getElementById("resultsCountBadge");
 
       if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_view_results) {
+        if (badge) badge.innerText = "0 முடிவுகள்";
         tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">முடிவுகளைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.</td></tr>';
+        filteredResultsView = [];
         return;
       }
 
       let list = cachedResults;
-      if (selectedExamId !== "ALL") list = cachedResults.filter(r => r.exam_id === selectedExamId);
+      if (selectedExamId !== "ALL") {
+        list = list.filter(r => r.exam_id === selectedExamId);
+      }
+
+      if (hideZeroDemoAdmin) {
+        list = list.filter(r => {
+          const sName = String(r.student_name || "").trim().toUpperCase();
+          const sRoll = String(r.roll_number || "").trim().toUpperCase();
+          const score = Number(r.total_marks_obtained) || 0;
+          if (sName === "ADMIN" || sRoll === "00" || sRoll === "DEMO" || sName.includes("DEMO")) return false;
+          if (score <= 0) return false;
+          return true;
+        });
+      }
+
+      if (gradeFilter !== "ALL") {
+        list = list.filter(r => {
+          const matchExam = allLoadedExams.find(e => e.id === r.exam_id);
+          const examName = String(matchExam?.exam_title || matchExam?.title || r.exam_title || "").toUpperCase();
+          const rowGrade = String(r.grade || matchExam?.grade || "");
+          return rowGrade === gradeFilter || examName.includes(`CLASS ${gradeFilter}`) || examName.includes(`CLASS-${gradeFilter}`) || examName.includes(`${gradeFilter}TH`);
+        });
+      }
+
+      if (subjFilter !== "ALL") {
+        list = list.filter(r => {
+          const matchExam = allLoadedExams.find(e => e.id === r.exam_id);
+          const examName = String(matchExam?.exam_title || matchExam?.title || r.exam_title || "").toUpperCase();
+          return detectExamSubjectTag(examName) === subjFilter;
+        });
+      }
+
+      if (searchQ) {
+        list = list.filter(r => {
+          const matchExam = allLoadedExams.find(e => e.id === r.exam_id);
+          const examName = String(matchExam?.exam_title || matchExam?.title || r.exam_title || "").toLowerCase();
+          const sName = String(r.student_name || "").toLowerCase();
+          const sRoll = String(r.roll_number || "").toLowerCase();
+          return sName.includes(searchQ) || sRoll.includes(searchQ) || examName.includes(searchQ);
+        });
+      }
+
+      filteredResultsView = list;
+      if (badge) badge.innerText = `${list.length} முடிவுகள்`;
 
       if (list.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">முடிவுகள் எதுவும் இல்லை.</td></tr>';
@@ -2147,12 +2409,13 @@
 
     async function downloadSubmissionsCSV() {
       if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_view_results) return alert("❌ முடிவுகளை டவுன்லோட் செய்ய அனுமதி இல்லை!");
-      if (!cachedResults || cachedResults.length === 0) return alert("டவுன்லோட் செய்ய முடிவுகள் இல்லை!");
+      const rowsToExport = (filteredResultsView && filteredResultsView.length > 0) ? filteredResultsView : cachedResults;
+      if (!rowsToExport || rowsToExport.length === 0) return alert("டவுன்லோட் செய்ய முடிவுகள் இல்லை!");
 
       let csvContent = "\uFEFF";
       csvContent += "வ.எண்,தேதி & நேரம்,மாணவர் பெயர்,பதிவு எண்,மொபைல் எண்,மொத்த வினாக்கள்,சரியானவை,தவறானவை,எழுதாதவை,பெற்ற மதிப்பெண்,அதிகபட்ச மதிப்பெண்,சதவீதம் (%)\n";
 
-      cachedResults.forEach((row, index) => {
+      rowsToExport.forEach((row, index) => {
         const date = row.submitted_at ? new Date(row.submitted_at).toLocaleString("ta-IN") : "-";
         const name = `"${(row.student_name || "").replace(/"/g, '""')}"`;
         const roll = `"${(row.roll_number || "").replace(/"/g, '""')}"`;
@@ -2167,7 +2430,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `KALAMNESAN_ALL_RESULTS_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `KALAMNESAN_RESULTS_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2179,7 +2442,7 @@
       const select = document.getElementById("resultExamFilter");
       const selectedExamName = select.options[select.selectedIndex].text;
 
-      let list = (selectedExamId !== "ALL") ? cachedResults.filter(r => r.exam_id === selectedExamId) : cachedResults;
+      let list = (selectedExamId !== "ALL") ? filteredResultsView.filter(r => r.exam_id === selectedExamId) : filteredResultsView;
       if (list.length === 0) return alert("டவுன்லோட் செய்ய முடிவுகள் எதுவும் இல்லை!");
 
       let csv = "\uFEFFStudent Name,Roll No,Marks Obtained,Total Marks,Percentage,Correct,Wrong,Unattended,Submitted Date\n";
