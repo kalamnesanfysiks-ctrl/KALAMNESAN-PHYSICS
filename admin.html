@@ -595,6 +595,13 @@
             <input type="text" id="resultSearchInput" oninput="filterAndRenderResults()" placeholder="மாணவர் பெயர், Roll No அல்லது தேர்வுத் தேடுக..."
                    class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-indigo-600 w-full sm:w-64">
 
+            <select id="resultStreamFilter" onchange="filterAndRenderResults()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold outline-none focus:border-indigo-600 text-indigo-950">
+              <option value="ALL">அனைத்துப் பிரிவுகள்</option>
+              <option value="BOARD">State Board</option>
+              <option value="NEET">NEET</option>
+              <option value="JEE">JEE</option>
+            </select>
+
             <select id="resultGradeFilter" onchange="filterAndRenderResults()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-indigo-600">
               <option value="ALL">அனைத்து வகுப்புகள்</option>
               <option value="12">Class 12</option>
@@ -1636,6 +1643,13 @@
       return "OTHER";
     }
 
+    function detectExamStreamTag(examRow, titleUpper) {
+      const rowType = String(examRow?.exam_type || "").toUpperCase();
+      if (rowType.includes("NEET") || titleUpper.includes("NEET")) return "NEET";
+      if (rowType.includes("JEE") || titleUpper.includes("JEE")) return "JEE";
+      return "BOARD";
+    }
+
     function getExamMetaMismatchWarning(examRow) {
       const titleUpper = String(examRow.exam_title || examRow.title || "").toUpperCase();
       const rowGrade = String(examRow.grade || "");
@@ -2319,6 +2333,7 @@
     function filterAndRenderResults() {
       const selectedExamId = document.getElementById("resultExamFilter")?.value || "ALL";
       const searchQ = (document.getElementById("resultSearchInput")?.value || "").toLowerCase().trim();
+      const streamFilter = document.getElementById("resultStreamFilter")?.value || "ALL";
       const gradeFilter = document.getElementById("resultGradeFilter")?.value || "ALL";
       const subjFilter = document.getElementById("resultSubjectFilter")?.value || "ALL";
       const hideZeroDemoAdmin = !!document.getElementById("hideZeroDemoAdminToggle")?.checked;
@@ -2345,6 +2360,14 @@
           if (sName === "ADMIN" || sRoll === "00" || sRoll === "DEMO" || sName.includes("DEMO")) return false;
           if (score <= 0) return false;
           return true;
+        });
+      }
+
+      if (streamFilter !== "ALL") {
+        list = list.filter(r => {
+          const matchExam = allLoadedExams.find(e => e.id === r.exam_id);
+          const examName = String(matchExam?.exam_title || matchExam?.title || r.exam_title || "").toUpperCase();
+          return detectExamStreamTag(matchExam, examName) === streamFilter;
         });
       }
 
