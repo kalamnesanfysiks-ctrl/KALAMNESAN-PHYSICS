@@ -118,6 +118,22 @@ export const TRACK_CONFIG = {
       { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" }
     ]
   },
+  "nda": {
+    label_en: "NDA (National Defence Academy)",
+    label_ta: "NDA பாதுகாப்புத் தேர்வு",
+    allowed_mediums: ["en", "ta"],
+    default_medium: "en",
+    streams: [
+      { id: "nda_gat_phy", label_en: "GAT & Physics Series", label_ta: "GAT & இயற்பியல் தொடர்", mediums: ["en", "ta"] },
+      { id: "nda_maths_series", label_en: "NDA Mathematics Series", label_ta: "NDA கணிதத் தொடர்", mediums: ["en", "ta"] }
+    ],
+    subjects: [
+      { id: "physics", label_en: "Physics", label_ta: "இயற்பியல்" },
+      { id: "general_studies", label_en: "General Science, History, Geo & GK", label_ta: "பொது அறிவியல், வரலாறு, புவியியல் & பொது அறிவு" },
+      { id: "english", label_en: "English", label_ta: "ஆங்கிலம்" },
+      { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" }
+    ]
+  },
   "tet": {
     label_en: "TNTET (Paper I & II)",
     label_ta: "TNTET ஆசிரியர் தகுதித் தேர்வு",
