@@ -206,6 +206,8 @@ export class KalamnesanNav {
     }
 
     const matched = allTracks.filter(([key]) => {
+      if (rawExam.includes("NDA")) return key === "nda";
+
       if (
         rawGrade === "10" ||
         rawExam.includes("10-A") ||
@@ -951,6 +953,9 @@ export class KalamnesanNav {
       if (stKey === "economics") return titleUpper.includes("ECONOMICS") || titleUpper.includes("பொருளாதாரம்");
       return true;
     }
+    if (subKey === "general_studies") {
+      return isSocial || isScienceOrPhy || titleUpper.includes("GK") || titleUpper.includes("CURRENT") || titleUpper.includes("DEFENCE");
+    }
     if (subKey.includes("tamil") || subKey.includes("english")) return isTamilOrEng;
     if (subKey.includes("child")) return isChildDev;
     if (subKey.includes("math")) return isMath && !isScienceOrPhy && !isSocial;
@@ -987,16 +992,18 @@ export class KalamnesanNav {
           const rowType = String(e.exam_type || "BOARD").toUpperCase();
           const titleText = String(e.exam_title || e.title || "").toUpperCase();
 
-          if (this.state.track === "tet") {
+          if (this.state.track === "nda") {
+            if (!titleText.includes("NDA") && !rowType.includes("NDA")) return false;
+            if (this.state.stream === "nda_maths_series" && this.state.subject !== "maths") {
+              return false;
+            }
+          } else if (this.state.track === "tet") {
             return titleText.includes("TET") || rowType.includes("TET");
-          }
-          if (this.state.track === "tnpsc") {
+          } else if (this.state.track === "tnpsc") {
             return titleText.includes("TNPSC") || titleText.includes("GROUP") || rowType.includes("TNPSC");
-          }
-          if (this.state.track === "6_8") {
+          } else if (this.state.track === "6_8") {
             return [6, 7, 8].includes(rowGrade) || titleText.includes("6-8") || titleText.includes("NMMS");
-          }
-          if (isTrbTrack) {
+          } else if (isTrbTrack) {
             if ([6, 7, 8, 9, 10, 11, 12].includes(rowGrade)) return false;
             const trbTag = this.state.track === "pg_trb" ? "PG TRB" : "UG TRB";
             const hasTrbLabel = titleText.includes("TRB") || rowType.includes("TRB");
