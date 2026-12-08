@@ -1,4 +1,4 @@
-const CACHE_NAME = "kalamnesan-physics-v2";
+const CACHE_NAME = "kalamnesan-physics-v3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -69,6 +69,11 @@ self.addEventListener("fetch", (event) => {
         if (cached) return cached;
 
         if (event.request.mode === "navigate") {
+          const isExamPage = url.pathname.endsWith("/exam.html") || url.pathname.endsWith("exam.html");
+          if (isExamPage) {
+            const fallbackExam = await caches.match("./exam.html");
+            if (fallbackExam) return fallbackExam;
+          }
           const fallbackIndex = await caches.match("./index.html");
           if (fallbackIndex) return fallbackIndex;
         }
