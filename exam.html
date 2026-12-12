@@ -138,6 +138,7 @@
         <h3 class="text-lg md:text-xl font-black text-white" id="insExamTitle">இயற்பியல் தேர்வு</h3>
         <p class="text-xs text-amber-300/90 font-semibold" id="insFolderPath">📁 State Board / Book Back / Class 12</p>
         <p class="text-xs text-slate-400" id="insStudentWelcome">வணக்கம் மாணவரே!</p>
+        <p class="text-[11px] text-sky-300 font-semibold hidden" id="insDeviceStatus"></p>
       </div>
 
       <!-- Pre-Test Concept Video Block (Shown only when pre_test_video_url is provided) -->
@@ -172,6 +173,10 @@
           <li class="flex items-start gap-2">
             <span class="text-purple-400">✔</span>
             <span>சந்தேகமுள்ள வினாக்களை <strong>மறுபார்வைக்கு (Mark for Review)</strong> குறித்து வைத்துப் பின்னர் மாற்றிக் கொள்ளலாம்.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400">✔</span>
+            <span>நீங்கள் குறிக்கும் விடைகள் இந்தச் சாதனத்தில் தானாகவே local backup செய்யப்படும்.</span>
           </li>
           <li class="flex items-start gap-2">
             <span class="text-amber-300">✔</span>
@@ -526,7 +531,7 @@
     let userAnswers = {};
     let reviewMarked = {};
     let timerInterval = null;
-    let studentInfo = { name: '', roll: '', phone: '', grade: 0, medium: 'ALL', targetExam: 'ALL' };
+    let studentInfo = { name: '', roll: '', phone: '', grade: 0, medium: 'ALL', targetExam: 'ALL', maxDevices: 3 };
     let isExamRunning = false;
     let tabSwitchWarnings = 0;
     let isAutoSubmitting = false;
@@ -536,6 +541,47 @@
     const urlParams = new URLSearchParams(window.location.search);
     const examId = urlParams.get('id');
     const isDemoMode = urlParams.get('demo') === '1';
+
+    function getExamBackupKey() {
+      return `kn_exam_backup_${examId || 'default'}`;
+    }
+
+    function saveExamBackupLocal() {
+      if (!examId) return;
+      try {
+        localStorage.setItem(getExamBackupKey(), JSON.stringify({
+          userAnswers,
+          reviewMarked,
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function restoreExamBackupLocal() {
+      if (!examId) return false;
+      try {
+        const raw = localStorage.getItem(getExamBackupKey());
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.userAnswers && typeof parsed.userAnswers === 'object') {
+            userAnswers = parsed.userAnswers;
+          }
+          if (parsed.reviewMarked && typeof parsed.reviewMarked === 'object') {
+            reviewMarked = parsed.reviewMarked;
+          }
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function clearExamBackupLocal() {
+      if (!examId) return;
+      try {
+        localStorage.removeItem(getExamBackupKey());
+      } catch (_) {}
+    }
 
     function escapeHtmlText(str) {
       return String(str ?? '')
@@ -665,6 +711,7 @@
     function switchStudentSession() {
       if (!confirm('தற்போதைய மாணவர் கணக்கிலிருந்து வெளியேறி புதிய மாணவராக உள்நுழையவா?')) return;
       localStorage.removeItem(STUDENT_SESSION_KEY);
+      clearExamBackupLocal();
       isExamRunning = false;
       if (timerInterval) clearInterval(timerInterval);
       document.body.classList.remove('exam-active-lock');
@@ -708,6 +755,18 @@
       const neg = (examData.negative_marks != null) ? examData.negative_marks : 0;
       document.getElementById('insExamTitle').textContent = examData.exam_title || examData.title || 'இயற்பியல் தேர்வு';
       document.getElementById('insStudentWelcome').textContent = `மாணவர்: ${studentInfo.name} (பதிவு எண்: ${studentInfo.roll})`;
+
+      const devStatusEl = document.getElementById('insDeviceStatus');
+      if (devStatusEl && !isDemoMode && !examData.is_demo) {
+        const maxDev = parseInt(studentInfo.maxDevices, 10) || 3;
+        devStatusEl.textContent = maxDev >= 99
+          ? '📱 Device Allowance: Unlimited'
+          : `📱 Device Allowance: Up to ${maxDev} devices`;
+        devStatusEl.classList.remove('hidden');
+      } else if (devStatusEl) {
+        devStatusEl.classList.add('hidden');
+      }
+
       document.getElementById('insDuration').textContent = `${examData.duration_minutes || 15} நிமிடம்`;
       document.getElementById('insQCount').textContent = questionsList.length;
       document.getElementById('insMarking').textContent = `+${pos} / -${neg}`;
@@ -882,7 +941,8 @@
           phone,
           grade: parseInt(allowedStudent.grade) || 0,
           medium: String(allowedStudent.medium || 'ALL').toUpperCase(),
-          targetExam: String(allowedStudent.target_exam || 'ALL')
+          targetExam: String(allowedStudent.target_exam || 'ALL'),
+          maxDevices: parseInt(allowedStudent.max_devices, 10) || 3
         };
 
         const check = isExamPermittedForStudent(sessionObj, examData);
@@ -915,6 +975,7 @@
 
     function startActualExam() {
       document.getElementById('instructionsModal').style.display = 'none';
+      restoreExamBackupLocal();
       isExamRunning = true;
       tabSwitchWarnings = 0;
       isAutoSubmitting = false;
@@ -956,7 +1017,7 @@
         else questionsList = [];
 
         if (isDemoMode && examData.is_demo) {
-          studentInfo = { name: 'Demo Student', roll: 'DEMO', phone: '0000000000', grade: 0, medium: 'ALL', targetExam: 'DEMO' };
+          studentInfo = { name: 'Demo Student', roll: 'DEMO', phone: '0000000000', grade: 0, medium: 'ALL', targetExam: 'DEMO', maxDevices: 99 };
           document.getElementById('studentAuthModal').style.display = 'none';
           openGuidelinesForVerifiedStudent();
           return;
@@ -966,7 +1027,7 @@
         if (savedSession) {
           const check = isExamPermittedForStudent(savedSession, examData);
           if (check.allowed) {
-            studentInfo = savedSession;
+            studentInfo = { ...savedSession, maxDevices: parseInt(savedSession.maxDevices, 10) || 3 };
             openGuidelinesForVerifiedStudent();
           } else {
             localStorage.removeItem(STUDENT_SESSION_KEY);
@@ -1054,12 +1115,17 @@
         qCard.id = `qCard_${index}`;
 
         const qData = extractQuestionDetails(q, isEnglish);
+        const savedOpt = userAnswers[index];
 
         let optionsHtml = '';
         qData.options.forEach((opt, optIndex) => {
+          const isSelected = (savedOpt !== undefined && parseInt(savedOpt, 10) === optIndex);
+          const lblClass = isSelected
+            ? "flex items-center gap-3 p-3 rounded-xl border border-amber-400 bg-amber-500/15 cursor-pointer text-xs md:text-sm transition shadow-xs"
+            : "flex items-center gap-3 p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:bg-slate-700/50 cursor-pointer text-xs md:text-sm transition";
           optionsHtml += `
-            <label id="optLabel_${index}_${optIndex}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:bg-slate-700/50 cursor-pointer text-xs md:text-sm transition">
-              <input type="radio" name="q_${index}" value="${optIndex}" onchange="selectAnswer(${index}, ${optIndex})" class="accent-amber-500 w-4 h-4">
+            <label id="optLabel_${index}_${optIndex}" class="${lblClass}">
+              <input type="radio" name="q_${index}" value="${optIndex}" ${isSelected ? 'checked' : ''} onchange="selectAnswer(${index}, ${optIndex})" class="accent-amber-500 w-4 h-4">
               <span class="font-bold font-mono text-amber-400">${optionLetters[optIndex]})</span>
               <span class="text-slate-200">${opt}</span>
             </label>
@@ -1105,6 +1171,7 @@
 
     function selectAnswer(qIdx, optIdx) {
       userAnswers[qIdx] = optIdx;
+      saveExamBackupLocal();
       const qData = extractQuestionDetails(questionsList[qIdx], String(examData?.medium || '').toUpperCase() === 'ENGLISH');
       qData.options.forEach((_, idx) => {
         const lbl = document.getElementById(`optLabel_${qIdx}_${idx}`);
@@ -1120,6 +1187,7 @@
 
     function toggleReviewMark(qIdx) {
       reviewMarked[qIdx] = !reviewMarked[qIdx];
+      saveExamBackupLocal();
       const btn = document.getElementById(`reviewBtn_${qIdx}`);
       const isEnglish = String(examData?.medium || '').toUpperCase() === 'ENGLISH';
       if (btn) {
@@ -1224,6 +1292,7 @@
       if (timerInterval) clearInterval(timerInterval);
       isExamRunning = false;
       document.body.classList.remove('exam-active-lock');
+      clearExamBackupLocal();
 
       const isEnglish = String(examData?.medium || '').toUpperCase() === 'ENGLISH';
       const posMark = (examData && examData.positive_marks != null) ? parseFloat(examData.positive_marks) : 1;
@@ -1328,6 +1397,7 @@
       questionsList = subset;
       userAnswers = {};
       reviewMarked = {};
+      clearExamBackupLocal();
       tabSwitchWarnings = 0;
       isAutoSubmitting = false;
       isSubmittingExam = false;
@@ -1562,6 +1632,7 @@
       if (!confirm('இந்தத் தேர்வை மீண்டும் புதிதாக எழுத விரும்புகிறீர்களா?')) return;
       userAnswers = {};
       reviewMarked = {};
+      clearExamBackupLocal();
       tabSwitchWarnings = 0;
       isAutoSubmitting = false;
       isSubmittingExam = false;
