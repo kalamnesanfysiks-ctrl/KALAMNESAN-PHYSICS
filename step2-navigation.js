@@ -79,6 +79,7 @@ export class KalamnesanNav {
       stream: null,
       medium: null,
       subject: null,
+      bioSubtopic: null,
       socialSubtopic: null,
       subfolder: null
     };
@@ -102,6 +103,7 @@ export class KalamnesanNav {
         stream: saved.stream || null,
         medium: saved.medium || null,
         subject: saved.subject || null,
+        bioSubtopic: saved.bioSubtopic || null,
         socialSubtopic: saved.socialSubtopic || null,
         subfolder: saved.subfolder || null
       };
@@ -111,6 +113,10 @@ export class KalamnesanNav {
       }
       if (this.state.subject === "social_science" && !this.state.socialSubtopic) {
         this.renderSocialSubtopics();
+        return true;
+      }
+      if ((this.state.subject === "biology" || this.state.subject === "bio") && !this.state.bioSubtopic) {
+        this.renderBioSubtopics();
         return true;
       }
       if (this.state.subject) {
@@ -693,6 +699,7 @@ export class KalamnesanNav {
     this.state.stream = null;
     this.state.medium = null;
     this.state.subject = null;
+    this.state.bioSubtopic = null;
     this.state.socialSubtopic = null;
     this.state.subfolder = null;
     this.saveNavState();
@@ -824,14 +831,60 @@ export class KalamnesanNav {
     this.container.querySelectorAll(".kn-subject-card").forEach((c) => {
       c.addEventListener("click", () => {
         this.state.subject = c.dataset.sub;
+        this.state.bioSubtopic = null;
         this.state.socialSubtopic = null;
         this.state.subfolder = null;
         this.saveNavState();
         if (this.state.subject === "social_science") {
           this.renderSocialSubtopics();
+        } else if (this.state.subject === "biology" || this.state.subject === "bio") {
+          this.renderBioSubtopics();
         } else {
           this.renderSubfolders();
         }
+      });
+    });
+  }
+
+  renderBioSubtopics() {
+    if (!this.container) return;
+    const cfg = TRACK_CONFIG[this.state.track];
+    const bioObj = (cfg?.subjects || []).find((s) => s.id === "biology" || s.id === "bio");
+    const subtopics = Array.isArray(bioObj?.bio_subtopics) && bioObj.bio_subtopics.length > 0
+      ? bioObj.bio_subtopics
+      : [
+          { id: "bio_zoology", label_en: "Bio-Zoology", label_ta: "உயிரி-விலங்கியல் (Bio-Zoology)" },
+          { id: "bio_botany", label_en: "Bio-Botany", label_ta: "உயிரி-தாவரவியல் (Bio-Botany)" }
+        ];
+
+    this.container.innerHTML = `
+      <div class="kn-nav-wrapper">
+        <button type="button" class="kn-back-btn" id="knBackBioParent">← Back</button>
+        <h3>உயிரியல் பிரிவைத் தேர்ந்தெடுக்கவும் (Bio-Zoology & Bio-Botany)</h3>
+        <div class="kn-track-grid">
+          ${subtopics.map((st) => `
+            <div class="kn-subject-card" data-bio-sub="${st.id}">
+              <h4>${this.state.medium === "ta" ? st.label_ta : st.label_en}</h4>
+              <span class="text-xs text-slate-500 mt-1 block">${this.state.medium === "ta" ? st.label_en : st.label_ta}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("knBackBioParent").onclick = () => {
+      this.state.subject = null;
+      this.state.bioSubtopic = null;
+      this.saveNavState();
+      this.renderSubjects();
+    };
+
+    this.container.querySelectorAll(".kn-subject-card").forEach((c) => {
+      c.addEventListener("click", () => {
+        this.state.bioSubtopic = c.dataset.bioSub;
+        this.state.subfolder = null;
+        this.saveNavState();
+        this.renderSubfolders();
       });
     });
   }
@@ -909,6 +962,10 @@ export class KalamnesanNav {
         this.state.socialSubtopic = null;
         this.saveNavState();
         this.renderSocialSubtopics();
+      } else if (this.state.subject === "biology" || this.state.subject === "bio") {
+        this.state.bioSubtopic = null;
+        this.saveNavState();
+        this.renderBioSubtopics();
       } else {
         this.renderSubjects();
       }
@@ -941,7 +998,9 @@ export class KalamnesanNav {
       titleUpper.includes("CHEMISTRY") ||
       titleUpper.includes("BIOLOGY");
     const isChe = titleUpper.includes("(CHE)") || titleUpper.includes("CHEM") || titleUpper.includes("வேதியியல்");
-    const isBio = titleUpper.includes("(BIO)") || titleUpper.includes("BIO") || titleUpper.includes("உயிரியல்");
+    const isZoo = titleUpper.includes("ZOO") || titleUpper.includes("விலங்கியல்");
+    const isBot = titleUpper.includes("BOT") || titleUpper.includes("தாவரவியல்");
+    const isBio = titleUpper.includes("(BIO)") || titleUpper.includes("BIO") || titleUpper.includes("உயிரியல்") || isZoo || isBot;
 
     if (subKey.includes("social")) {
       if (!isSocial) return false;
@@ -960,7 +1019,13 @@ export class KalamnesanNav {
     if (subKey.includes("child")) return isChildDev;
     if (subKey.includes("math")) return isMath && !isScienceOrPhy && !isSocial;
     if (subKey.includes("chem")) return isChe && !isMath;
-    if (subKey.includes("bio")) return isBio && !isMath;
+    if (subKey.includes("bio")) {
+      if (!isBio || isMath) return false;
+      const bioKey = String(this.state.bioSubtopic || "").toLowerCase().trim();
+      if (bioKey === "bio_zoology") return isZoo || (!isBot && !titleUpper.includes("BOTANY"));
+      if (bioKey === "bio_botany") return isBot || (!isZoo && !titleUpper.includes("ZOOLOGY"));
+      return true;
+    }
     if (subKey.includes("sci") || subKey.includes("phy")) {
       if (isMath && !isScienceOrPhy) return false;
       if (isSocial && !isScienceOrPhy) return false;
@@ -1051,7 +1116,7 @@ export class KalamnesanNav {
   async loadTestList() {
     if (!this.container) return;
     this.saveNavState();
-    const folderLabel = [this.state.track, this.state.subject, this.state.socialSubtopic, this.state.subfolder].filter(Boolean).join(" / ");
+    const folderLabel = [this.state.track, this.state.subject, this.state.bioSubtopic, this.state.socialSubtopic, this.state.subfolder].filter(Boolean).join(" / ");
     this.container.innerHTML = `
       <div class="kn-nav-wrapper">
         <button type="button" class="kn-back-btn" id="knBackTestList">← Back</button>
@@ -1071,7 +1136,7 @@ export class KalamnesanNav {
 
     let examsToRender = [];
 
-    if (this.state.subfolder !== "map") {
+    if (this.state.subfolder !== "map" && !this.state.bioSubtopic) {
       try {
         if (this.supabase && typeof this.supabase.rpc === "function") {
           const { data, error } = await this.supabase.rpc("get_exams_by_folder", {
