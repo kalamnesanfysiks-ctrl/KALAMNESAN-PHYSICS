@@ -321,9 +321,16 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">வினாக்கள் (JSON Format / Preview) *</label>
+            <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
+              <label class="block text-xs font-semibold text-slate-600">வினாக்கள் (JSON Format / Preview) *</label>
+              <button type="button" onclick="runJsonQuickCheck(document.getElementById('examQuestionsJson').value, true)"
+                      class="text-[11px] font-bold text-indigo-700 hover:underline">
+                🧪 JSON Quick Check
+              </button>
+            </div>
             <textarea id="examQuestionsJson" rows="6" required oninput="updateUploadJsonCount()" placeholder='[{"q": "விசை சமன்பாடு என்ன?", "options": ["F=ma", "F=mv", "F=m/a", "F=0"], "ans": 0, "exp": "நியூட்டனின் இரண்டாம் விதி"}]'
                       class="w-full px-3.5 py-2.5 border rounded-xl text-xs font-mono outline-none focus:border-indigo-600"></textarea>
+            <p id="jsonValidationReport" class="text-[11px] mt-1 hidden"></p>
           </div>
 
           <button type="submit" id="uploadBtn"
@@ -342,7 +349,17 @@
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">அனுமதிக்கும் மாணவர் மட்டுமே அவருக்குரிய வகுப்பு, மீடியம் மற்றும் தேர்வு அறைக்குள் நுழைய முடியும்</p>
           </div>
-          <span id="studentCountBadge" class="text-xs bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full">0 மாணவர்கள்</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="btnOpenBulkAddModal" onclick="openBulkStudentsModal()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition">
+              📋 Bulk Add
+            </button>
+            <button type="button" id="btnOpenNextYearUpgradeModal" onclick="openNextYearUpgradeModal()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-500 shadow-xs transition">
+              🎓 Next Year Upgrade
+            </button>
+            <span id="studentCountBadge" class="text-xs bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full">0 மாணவர்கள்</span>
+          </div>
         </div>
 
         <div id="studentAdmissionFormBox" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
@@ -658,6 +675,154 @@
       </section>
 
     </main>
+
+    <!-- 🎓 NEXT YEAR UPGRADE MODAL -->
+    <div id="nextYearUpgradeModal" style="display:none;" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+        <div class="p-5 bg-indigo-950 text-white flex justify-between items-center">
+          <div>
+            <h3 class="font-bold text-base md:text-lg text-amber-300">🎓 Next Year Student Upgrade</h3>
+            <p class="text-xs text-indigo-200 mt-0.5">தற்போதைய மாணவர்களை அடுத்த கல்வி ஆண்டுக்குப் பாதுகாப்பாக உயர்த்துங்கள்</p>
+          </div>
+          <button type="button" onclick="closeNextYearUpgradeModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center text-sm">
+            ✕
+          </button>
+        </div>
+
+        <form id="nextYearUpgradeForm" onsubmit="handleNextYearUpgrade(event)" class="p-6 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">எந்த வகுப்பிலிருந்து? (From Grade) *</label>
+              <select id="upgradeFromGrade" onchange="updateUpgradePreview()" class="w-full px-3.5 py-2.5 border rounded-xl font-bold bg-white outline-none focus:border-indigo-600">
+                <option value="10">Class 10 (10-ஆம் வகுப்பு)</option>
+                <option value="11">Class 11 (11-ஆம் வகுப்பு)</option>
+                <option value="12">Class 12 (12-ஆம் வகுப்பு)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">எந்த வகுப்புக்கு / பிரிவுக்கு? (To Grade) *</label>
+              <select id="upgradeToGrade" onchange="updateUpgradePreview()" class="w-full px-3.5 py-2.5 border rounded-xl font-bold bg-amber-50 text-amber-950 outline-none focus:border-indigo-600">
+                <option value="11">Class 11 (11-ஆம் வகுப்பு)</option>
+                <option value="12">Class 12 (12-ஆம் வகுப்பு)</option>
+                <option value="0">Completed / All Classes (0)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">பிரிவு (Section Filter - Optional)</label>
+              <select id="upgradeSectionFilter" onchange="updateUpgradePreview()" class="w-full px-3.5 py-2.5 border rounded-xl font-semibold bg-white outline-none focus:border-indigo-600">
+                <option value="ALL">அனைத்துப் பிரிவுகளும் (All Sections)</option>
+                <option value="A">Section A மட்டும்</option>
+                <option value="B">Section B மட்டும்</option>
+                <option value="C">Section C மட்டும்</option>
+                <option value="D">Section D மட்டும்</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">புதிய Course Label (12 முடித்தவர்களுக்கு)</label>
+              <select id="upgradeCourseMode" onchange="updateUpgradePreview()" class="w-full px-3.5 py-2.5 border rounded-xl font-semibold bg-white outline-none focus:border-indigo-600">
+                <option value="KEEP">தற்போதைய Course அப்படியே இருக்கட்டும்</option>
+                <option value="NEET">NEET Batch ஆக மாற்று</option>
+                <option value="JEE">JEE Batch ஆக மாற்று</option>
+                <option value="ALUMNI">ALUMNI / COMPLETED என மாற்று</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
+            <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="upgradeResetDevicesCb" checked class="rounded text-indigo-600">
+              <span>🔄 புதிய கல்வி ஆண்டுக்குப் பழைய டிவைஸ் கணக்கை Reset செய்</span>
+            </label>
+            <div id="upgradePreviewBox" class="text-xs font-bold text-indigo-900 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl">
+              பாதிக்கப்படும் மாணவர்கள் கணக்கிடப்படுகிறார்கள்...
+            </div>
+          </div>
+
+          <div class="pt-2 border-t flex justify-end gap-2">
+            <button type="button" onclick="closeNextYearUpgradeModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 font-bold rounded-xl text-slate-700">
+              ரத்து செய்
+            </button>
+            <button type="submit" id="confirmNextYearUpgradeBtn" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 font-black rounded-xl text-slate-950 shadow">
+              🚀 Next Year-க்கு Upgrade செய்
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 📋 BULK STUDENT ADD MODAL -->
+    <div id="bulkStudentsModal" style="display:none;" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+        <div class="p-5 bg-indigo-950 text-white flex justify-between items-center">
+          <div>
+            <h3 class="font-bold text-base md:text-lg text-amber-300">📋 Bulk Student Add</h3>
+            <p class="text-xs text-indigo-200 mt-0.5">ஒவ்வொரு வரியிலும்: <span class="font-mono text-white">பெயர், 10-இலக்க எண், Section (விரும்பினால்)</span></p>
+          </div>
+          <button type="button" onclick="closeBulkStudentsModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center text-sm">
+            ✕
+          </button>
+        </div>
+
+        <form id="bulkStudentsForm" onsubmit="handleBulkStudentsAdd(event)" class="p-6 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">பாடப்பிரிவு (Course)</label>
+              <select id="bulkTarget" class="w-full px-3 py-2 border rounded-xl font-semibold bg-white outline-none focus:border-indigo-600">
+                <option value="BOARD">State Board</option>
+                <option value="NEET">NEET</option>
+                <option value="JEE">JEE</option>
+                <option value="ALL">ALL</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">வகுப்பு (Grade)</label>
+              <select id="bulkGrade" class="w-full px-3 py-2 border rounded-xl font-semibold bg-white outline-none focus:border-indigo-600">
+                <option value="12">Class 12</option>
+                <option value="11">Class 11</option>
+                <option value="10">Class 10</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">பயிற்றுமொழி &amp; Devices</label>
+              <div class="flex gap-1.5">
+                <select id="bulkMedium" class="w-1/2 px-2 py-2 border rounded-xl font-bold bg-white outline-none focus:border-indigo-600">
+                  <option value="TAMIL">தமிழ்</option>
+                  <option value="ENGLISH">English</option>
+                  <option value="ALL">Both</option>
+                </select>
+                <select id="bulkMaxDevices" class="w-1/2 px-2 py-2 border rounded-xl font-bold bg-indigo-50 text-indigo-950 outline-none focus:border-indigo-600">
+                  <option value="3">3 Dev</option>
+                  <option value="5">5 Dev</option>
+                  <option value="8">8 Dev</option>
+                  <option value="99">∞ Dev</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">மாணவர் பட்டியல் (ஒவ்வொரு வரியிலும் ஒரு மாணவர்) *</label>
+            <textarea id="bulkStudentsTextarea" rows="6" required
+                      placeholder="அருண் குமார், 9876543210, 12-A&#10;கவிதா, 9876543211, 12-A&#10;மணிகண்டன், 9876543212, 12-B"
+                      class="w-full px-3.5 py-2.5 border rounded-xl font-mono text-xs outline-none focus:border-indigo-600"></textarea>
+          </div>
+
+          <div class="pt-2 border-t flex justify-end gap-2">
+            <button type="button" onclick="closeBulkStudentsModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 font-bold rounded-xl text-slate-700">
+              ரத்து செய்
+            </button>
+            <button type="submit" id="saveBulkStudentsBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 font-bold rounded-xl text-white shadow">
+              + அனைவரையும் சேர்
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- 🔑 OWNER ONLY: கடவுச்சொல் மாற்றும் Modal -->
     <div id="changePasswordModal" style="display:none;" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -1115,6 +1280,11 @@
         studentFormBox.style.opacity = canManageStudents ? "1" : "0.6";
       }
 
+      const bulkBtn = document.getElementById("btnOpenBulkAddModal");
+      const upgBtn = document.getElementById("btnOpenNextYearUpgradeModal");
+      if (bulkBtn) bulkBtn.disabled = !canManageStudents;
+      if (upgBtn) upgBtn.disabled = !canManageStudents;
+
       switchAdminSection(activeAdminSection);
     }
 
@@ -1382,24 +1552,108 @@
       }
     }
 
+    function inspectQuestionsJson(jsonRaw) {
+      const warnings = [];
+      let parsed = null;
+      try {
+        parsed = JSON.parse(jsonRaw);
+      } catch (err) {
+        return { ok: false, error: err.message, warnings: [], count: 0 };
+      }
+
+      if (!Array.isArray(parsed)) {
+        return { ok: false, error: "JSON ஒரு Array [...] வடிவில் இருக்க வேண்டும்!", warnings: [], count: 0 };
+      }
+
+      if (parsed.length === 0) {
+        return { ok: false, error: "குறைந்தது 1 வினாவாவது இருக்க வேண்டும்!", warnings: [], count: 0 };
+      }
+
+      parsed.forEach((item, idx) => {
+        const qNo = idx + 1;
+        if (!item || typeof item !== "object") {
+          warnings.push(`Q${qNo}: Object வடிவில் இல்லை`);
+          return;
+        }
+        const qTxt = String(item.question_ta || item.question_en || item.question || item.q || "").trim();
+        if (!qTxt) warnings.push(`Q${qNo}: வினா வாக்கியம் காலியாக உள்ளது`);
+
+        const rawOpts = item.options_ta || item.options_en || item.options || item.choices;
+        const optLen = Array.isArray(rawOpts) ? rawOpts.length : (rawOpts && typeof rawOpts === "object" ? Object.keys(rawOpts).length : 0);
+        if (optLen !== 4) warnings.push(`Q${qNo}: ${optLen} options உள்ளன (4 options பரிந்துரைக்கப்படுகிறது)`);
+
+        const ansVal = item.correct_answer !== undefined ? item.correct_answer : (item.ans !== undefined ? item.ans : item.correct);
+        if (ansVal === undefined || ansVal === null || ansVal === "") {
+          warnings.push(`Q${qNo}: சரியான விடை (ans) குறிப்பிடப்படவில்லை`);
+        }
+
+        const combinedText = `${qTxt} ${Array.isArray(rawOpts) ? rawOpts.join(" ") : ""} ${String(item.exp || item.explanation || "")}`;
+        const dollarMatches = combinedText.match(/(?<!\\)\$/g);
+        if (dollarMatches && dollarMatches.length % 2 !== 0) {
+          warnings.push(`Q${qNo}: ஒற்றை '$' குறியீடு உள்ளது (KaTeX pair சரிபார்க்கவும்)`);
+        }
+      });
+
+      return { ok: true, error: null, warnings, count: parsed.length };
+    }
+
+    function runJsonQuickCheck(jsonRaw, showAlert = false) {
+      const reportEl = document.getElementById("jsonValidationReport");
+      const trimmed = String(jsonRaw || "").trim();
+      if (!trimmed) {
+        if (reportEl) reportEl.classList.add("hidden");
+        return true;
+      }
+
+      const res = inspectQuestionsJson(trimmed);
+      if (!res.ok) {
+        if (reportEl) {
+          reportEl.textContent = `❌ JSON பிழை: ${res.error}`;
+          reportEl.className = "text-[11px] font-bold text-rose-600 mt-1";
+          reportEl.classList.remove("hidden");
+        }
+        if (showAlert) alert(`❌ JSON பிழை:\n${res.error}`);
+        return false;
+      }
+
+      if (res.warnings.length > 0) {
+        const previewWarns = res.warnings.slice(0, 6).join("\n• ");
+        if (reportEl) {
+          reportEl.textContent = `⚠️ ${res.count} வினாக்கள் • ${res.warnings.length} கவனிப்புகள்: ${res.warnings.slice(0, 3).join(" | ")}`;
+          reportEl.className = "text-[11px] font-bold text-amber-800 mt-1";
+          reportEl.classList.remove("hidden");
+        }
+        if (showAlert) {
+          alert(`⚠️ JSON சரிபார்க்கப்பட்டது (${res.count} வினாக்கள்):\n\n• ${previewWarns}\n\nதொடர வேண்டுமா என உறுதி செய்து பதிவேற்றவும்.`);
+        }
+      } else {
+        if (reportEl) {
+          reportEl.textContent = `✅ ${res.count} வினாக்களும் சுத்தமாக உள்ளன!`;
+          reportEl.className = "text-[11px] font-bold text-emerald-700 mt-1";
+          reportEl.classList.remove("hidden");
+        }
+        if (showAlert) alert(`✅ அருமை! மொத்தம் ${res.count} வினாக்களில் எந்த format பிழையும் இல்லை.`);
+      }
+      return true;
+    }
+
     function updateUploadJsonCount() {
       const badge = document.getElementById("uploadQuestionCountBadge");
       const raw = (document.getElementById("examQuestionsJson")?.value || "").trim();
       if (!badge) return;
       if (!raw) {
         badge.textContent = "0 வினாக்கள்";
+        const reportEl = document.getElementById("jsonValidationReport");
+        if (reportEl) reportEl.classList.add("hidden");
         return;
       }
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          badge.textContent = `${parsed.length} வினாக்கள் தயார்`;
-          badge.className = "text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-3 py-1 rounded-full";
-        } else {
-          badge.textContent = "Array [...] தேவை";
-          badge.className = "text-xs bg-amber-50 text-amber-800 border border-amber-200 font-bold px-3 py-1 rounded-full";
-        }
-      } catch (_) {
+      const check = inspectQuestionsJson(raw);
+      if (check.ok) {
+        badge.textContent = `${check.count} வினாக்கள் தயார்`;
+        badge.className = check.warnings.length > 0
+          ? "text-xs bg-amber-50 text-amber-900 border border-amber-300 font-bold px-3 py-1 rounded-full"
+          : "text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-3 py-1 rounded-full";
+      } else {
         badge.textContent = "JSON சரிபார்க்கவும்";
         badge.className = "text-xs bg-rose-50 text-rose-700 border border-rose-200 font-bold px-3 py-1 rounded-full";
       }
@@ -1496,12 +1750,15 @@
       reader.onload = function(e) {
         try {
           const content = e.target.result;
+          const check = inspectQuestionsJson(content);
+          if (!check.ok) throw new Error(check.error);
           const parsed = JSON.parse(content);
-          if (!Array.isArray(parsed)) throw new Error("JSON ஒரு Array [...] வடிவில் இருக்க வேண்டும்!");
 
           document.getElementById("examQuestionsJson").value = JSON.stringify(parsed, null, 2);
           updateUploadJsonCount();
-          alert(`✅ "${file.name}" வெற்றிகரமாகப் பெறப்பட்டது! மொத்தம் ${parsed.length} வினாக்கள் உள்ளன.`);
+          runJsonQuickCheck(JSON.stringify(parsed), false);
+          const warnNote = check.warnings.length > 0 ? `\n⚠️ ${check.warnings.length} கவனிப்புகள் உள்ளன (கீழே பார்க்கவும்).` : "";
+          alert(`✅ "${file.name}" வெற்றிகரமாகப் பெறப்பட்டது! மொத்தம் ${parsed.length} வினாக்கள் உள்ளன.${warnNote}`);
         } catch (err) {
           alert("❌ JSON அமைப்பில் பிழை: " + err.message);
           event.target.value = "";
@@ -1525,8 +1782,9 @@
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
+          const check = inspectQuestionsJson(e.target.result);
+          if (!check.ok) throw new Error(check.error);
           const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed)) throw new Error("JSON ஒரு Array [...] வடிவில் இருக்க வேண்டும்!");
           document.getElementById("editExamQuestionsJson").value = JSON.stringify(parsed, null, 2);
           alert(`✅ "${file.name}" (${parsed.length} வினாக்கள்) ஏற்றப்பட்டது. சேமிக்க '💾 சேமி' அழுத்தவும்.`);
         } catch (err) {
@@ -1556,13 +1814,19 @@
       const neg = parseFloat(document.getElementById("negMarks").value) || 0;
       const jsonRaw = document.getElementById("examQuestionsJson").value.trim();
 
-      let questionsArr = [];
-      try {
-        questionsArr = JSON.parse(jsonRaw);
-        if (!Array.isArray(questionsArr)) throw new Error("JSON ஒரு Array ஆக இருக்க வேண்டும்!");
-      } catch (err) {
-        return alert("வினாக்கள் JSON வடிவில் பிழை உள்ளது: " + err.message);
+      const check = inspectQuestionsJson(jsonRaw);
+      if (!check.ok) {
+        return alert("வினாக்கள் JSON வடிவில் பிழை உள்ளது: " + check.error);
       }
+
+      if (check.warnings.length > 0) {
+        const proceed = confirm(
+          `⚠️ JSON Quick Check-ல் ${check.warnings.length} கவனிப்புகள் உள்ளன:\n\n• ${check.warnings.slice(0, 6).join("\n• ")}\n\nஇருந்தாலும் தேர்வை வெளியிடவா?`
+        );
+        if (!proceed) return;
+      }
+
+      const questionsArr = JSON.parse(jsonRaw);
 
       btn.disabled = true;
       btn.innerText = "பதிவேற்றப்படுகிறது...";
@@ -1944,13 +2208,11 @@
 
       if (!newTitle) return alert("தேர்வின் தலைப்பை உள்ளிடவும்!");
 
-      let questionsArr = [];
-      try {
-        questionsArr = JSON.parse(jsonRaw);
-        if (!Array.isArray(questionsArr)) throw new Error("JSON ஒரு Array [...] வடிவில் இருக்க வேண்டும்!");
-      } catch (err) {
-        return alert("❌ வினாக்கள் JSON வடிவில் பிழை உள்ளது: " + err.message);
+      const check = inspectQuestionsJson(jsonRaw);
+      if (!check.ok) {
+        return alert("❌ வினாக்கள் JSON வடிவில் பிழை உள்ளது: " + check.error);
       }
+      const questionsArr = JSON.parse(jsonRaw);
 
       saveBtn.disabled = true;
       saveBtn.innerText = "சேமிக்கப்படுகிறது...";
@@ -1984,6 +2246,36 @@
         alert("✅ தேர்வு விவரங்கள் மற்றும் JSON வினாக்கள் வெற்றிகரமாக மாற்றப்பட்டன!");
         closeEditExamModal();
         await loadExamsList();
+      }
+    }
+
+    function isStudentOnHold(studentRow) {
+      const target = String(studentRow?.target_exam || "");
+      return /\[HOLD\]/i.test(target) || studentRow?.is_active === false;
+    }
+
+    async function toggleStudentHoldStatus(id) {
+      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+        return alert("❌ உங்களுக்கு மாணவர் நிலையை மாற்றும் அதிகாரம் இல்லை!");
+      }
+      const student = allPaidStudents.find(s => String(s.id) === String(id));
+      if (!student) return;
+
+      const currentTarget = String(student.target_exam || "BOARD [General]");
+      const currentlyHold = isStudentOnHold(student);
+      const nextTarget = currentlyHold
+        ? (currentTarget.replace(/\s*\[HOLD\]/gi, "").trim() || "BOARD [General]")
+        : `${currentTarget} [HOLD]`;
+
+      const { error } = await supabaseClient
+        .from("paid_students")
+        .update({ target_exam: nextTarget })
+        .eq("id", id);
+
+      if (error) {
+        alert("நிலை மாற்றுவதில் பிழை: " + error.message);
+      } else {
+        await loadPaidStudents();
       }
     }
 
@@ -2027,6 +2319,213 @@
       }
     }
 
+    function openBulkStudentsModal() {
+      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+        return alert("❌ உங்களுக்கு மாணவர் அனுமதி வழங்கும் அதிகாரம் இல்லை!");
+      }
+      const grade = document.getElementById("newStudentGrade")?.value || "12";
+      const target = document.getElementById("newStudentTarget")?.value || "BOARD";
+      const med = document.getElementById("newStudentMedium")?.value || "TAMIL";
+      const maxDev = document.getElementById("newStudentMaxDevices")?.value || "3";
+
+      document.getElementById("bulkGrade").value = grade;
+      document.getElementById("bulkTarget").value = target;
+      document.getElementById("bulkMedium").value = med;
+      document.getElementById("bulkMaxDevices").value = maxDev;
+      document.getElementById("bulkStudentsTextarea").value = "";
+      document.getElementById("bulkStudentsModal").style.display = "flex";
+    }
+
+    function closeBulkStudentsModal() {
+      document.getElementById("bulkStudentsModal").style.display = "none";
+    }
+
+    async function handleBulkStudentsAdd(e) {
+      e.preventDefault();
+      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+        return alert("❌ உங்களுக்கு மாணவர் அனுமதி வழங்கும் அதிகாரம் இல்லை!");
+      }
+
+      const saveBtn = document.getElementById("saveBulkStudentsBtn");
+      const target = document.getElementById("bulkTarget").value;
+      const grade = parseInt(document.getElementById("bulkGrade").value, 10) || 12;
+      const medium = document.getElementById("bulkMedium").value;
+      const maxDevices = parseInt(document.getElementById("bulkMaxDevices").value, 10) || 3;
+      const rawLines = (document.getElementById("bulkStudentsTextarea").value || "").split(/\r?\n/);
+
+      const records = [];
+      let skipped = 0;
+
+      rawLines.forEach((line) => {
+        const cleanLine = line.trim();
+        if (!cleanLine) return;
+        const parts = cleanLine.split(/[,\t|]+/).map(p => p.trim()).filter(Boolean);
+        if (parts.length < 2) {
+          skipped++;
+          return;
+        }
+        const sName = parts[0];
+        const sPhone = parts[1].replace(/\D/g, "");
+        const sBatch = parts[2] || (target === "BOARD" ? `${grade}-A` : "Batch 1");
+
+        if (!sName || sPhone.length !== 10) {
+          skipped++;
+          return;
+        }
+
+        records.push({
+          student_name: sName,
+          phone_number: sPhone,
+          target_exam: `${target} [${sBatch}]`,
+          grade,
+          medium,
+          max_devices: maxDevices
+        });
+      });
+
+      if (records.length === 0) {
+        return alert("சரியான வடிவில் (பெயர், 10-இலக்க மொபைல் எண்) குறைந்தது ஒரு மாணவரையாவது உள்ளிடவும்!");
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.innerText = "சேர்க்கப்படுகிறது...";
+
+      const { error } = await supabaseClient.from("paid_students").insert(records);
+
+      saveBtn.disabled = false;
+      saveBtn.innerText = "+ அனைவரையும் சேர்";
+
+      if (error) {
+        alert("Bulk சேர்ப்பில் பிழை: " + error.message);
+      } else {
+        alert(`✅ ${records.length} மாணவர்கள் வெற்றிகரமாகச் சேர்க்கப்பட்டனர்!${skipped > 0 ? `\n(${skipped} வரிகள் விடுபட்டன)` : ""}`);
+        closeBulkStudentsModal();
+        await loadPaidStudents();
+      }
+    }
+
+    function getMatchingUpgradeStudents() {
+      const fromGrade = parseInt(document.getElementById("upgradeFromGrade")?.value, 10);
+      const sectionFilter = document.getElementById("upgradeSectionFilter")?.value || "ALL";
+
+      return allPaidStudents.filter((s) => {
+        const sGrade = parseInt(s.grade, 10);
+        if (sGrade !== fromGrade) return false;
+        if (sectionFilter === "ALL") return true;
+        const tgt = String(s.target_exam || "").toUpperCase();
+        return tgt.includes(`-${sectionFilter}`) || tgt.includes(` ${sectionFilter}`);
+      });
+    }
+
+    function updateUpgradePreview() {
+      const previewEl = document.getElementById("upgradePreviewBox");
+      if (!previewEl) return;
+
+      const fromGrade = document.getElementById("upgradeFromGrade")?.value || "10";
+      const toGrade = document.getElementById("upgradeToGrade")?.value || "11";
+      const courseMode = document.getElementById("upgradeCourseMode")?.value || "KEEP";
+      const matches = getMatchingUpgradeStudents();
+
+      const toLabel = toGrade === "0" ? "Completed / All Classes (0)" : `Class ${toGrade}`;
+      const modeNote = courseMode === "KEEP" ? "" : ` • Course: ${courseMode}`;
+      previewEl.textContent = `${matches.length} மாணவர்கள் Class ${fromGrade} → ${toLabel} ஆக மாற்றப்படுவார்கள்${modeNote}.`;
+    }
+
+    function openNextYearUpgradeModal() {
+      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+        return alert("❌ உங்களுக்கு மாணவர் வகுப்பு மாற்றும் அதிகாரம் இல்லை!");
+      }
+      const fromEl = document.getElementById("upgradeFromGrade");
+      const toEl = document.getElementById("upgradeToGrade");
+      if (fromEl && toEl) {
+        if (fromEl.value === "10") toEl.value = "11";
+        else if (fromEl.value === "11") toEl.value = "12";
+        else toEl.value = "0";
+      }
+      document.getElementById("upgradeResetDevicesCb").checked = true;
+      updateUpgradePreview();
+      document.getElementById("nextYearUpgradeModal").style.display = "flex";
+    }
+
+    function closeNextYearUpgradeModal() {
+      document.getElementById("nextYearUpgradeModal").style.display = "none";
+    }
+
+    async function handleNextYearUpgrade(e) {
+      e.preventDefault();
+      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+        return alert("❌ உங்களுக்கு மாணவர் வகுப்பு மாற்றும் அதிகாரம் இல்லை!");
+      }
+
+      const fromGrade = parseInt(document.getElementById("upgradeFromGrade").value, 10);
+      const toGrade = parseInt(document.getElementById("upgradeToGrade").value, 10);
+      const courseMode = document.getElementById("upgradeCourseMode").value;
+      const resetDev = !!document.getElementById("upgradeResetDevicesCb").checked;
+      const targets = getMatchingUpgradeStudents();
+
+      if (targets.length === 0) {
+        return alert(`Class ${fromGrade} பிரிவில் மாற்றக்கூடிய மாணவர்கள் யாரும் இல்லை!`);
+      }
+
+      const confirmMsg = `⚠️ உறுதி செய்க:\n${targets.length} மாணவர்களை Class ${fromGrade}-லிருந்து ${toGrade === 0 ? "Completed (0)" : "Class " + toGrade} ஆக மாற்றவா?${resetDev ? "\n(பழைய டிவைஸ்கள் Reset செய்யப்படும்)" : ""}`;
+      if (!confirm(confirmMsg)) return;
+
+      const btn = document.getElementById("confirmNextYearUpgradeBtn");
+      btn.disabled = true;
+      btn.innerText = "Upgrade செய்யப்படுகிறது...";
+
+      let successCount = 0;
+      let failCount = 0;
+
+      for (const st of targets) {
+        const rawTarget = String(st.target_exam || "BOARD [General]").trim();
+        const match = rawTarget.match(/^([A-Z]+)\s*\[([^\]]+)\]/i);
+        let prefix = match ? match[1].toUpperCase() : (rawTarget.split(" ")[0] || "BOARD").toUpperCase();
+        let batchStr = match ? match[2].trim() : "General";
+
+        if (toGrade > 0 && /^\d+(-[A-Z]+)$/i.test(batchStr)) {
+          batchStr = batchStr.replace(/^\d+/, String(toGrade));
+        } else if (toGrade === 0) {
+          batchStr = "Passed Out";
+        }
+
+        if (courseMode === "NEET") prefix = "NEET";
+        else if (courseMode === "JEE") prefix = "JEE";
+        else if (courseMode === "ALUMNI") prefix = "ALUMNI";
+
+        const updatedPayload = {
+          grade: toGrade,
+          target_exam: `${prefix} [${batchStr}]`
+        };
+        if (resetDev) {
+          updatedPayload.registered_devices = [];
+        }
+
+        const { error } = await supabaseClient
+          .from("paid_students")
+          .update(updatedPayload)
+          .eq("id", st.id);
+
+        if (error) {
+          failCount++;
+        } else {
+          successCount++;
+          if (resetDev && typeof supabaseClient.rpc === "function" && st.phone_number) {
+            try {
+              await supabaseClient.rpc("reset_student_devices", { p_phone_number: st.phone_number });
+            } catch (_) {}
+          }
+        }
+      }
+
+      btn.disabled = false;
+      btn.innerText = "🚀 Next Year-க்கு Upgrade செய்";
+
+      alert(`✅ Next Year Upgrade முடிந்தது!\nவெற்றிகரமாக மாறியவர்கள்: ${successCount}${failCount > 0 ? `\nபிழை ஏற்பட்டவை: ${failCount}` : ""}`);
+      closeNextYearUpgradeModal();
+      await loadPaidStudents();
+    }
+
     function openEditStudentModal(id) {
       if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
         return alert("❌ உங்களுக்கு மாணவர் விவரங்களைத் திருத்தும் அதிகாரம் இல்லை!");
@@ -2034,7 +2533,7 @@
       const student = allPaidStudents.find(s => String(s.id) === String(id));
       if (!student) return alert("மாணவர் விவரங்கள் கிடைக்கவில்லை!");
 
-      const rawTarget = String(student.target_exam || "BOARD [General]").trim();
+      const rawTarget = String(student.target_exam || "BOARD [General]").replace(/\s*\[HOLD\]/gi, "").trim();
       const match = rawTarget.match(/^([A-Z]+)\s*\[([^\]]+)\]/i);
       const parsedTarget = match ? match[1].toUpperCase() : (rawTarget.split(" ")[0] || "BOARD").toUpperCase();
       const parsedBatch = match ? match[2].trim() : "General";
@@ -2077,6 +2576,9 @@
 
       const saveBtn = document.getElementById("saveStudentEditBtn");
       const id = document.getElementById("editStudentId").value;
+      const existingStudent = allPaidStudents.find(s => String(s.id) === String(id));
+      const wasHold = existingStudent ? isStudentOnHold(existingStudent) : false;
+
       const name = document.getElementById("editStudentName").value.trim();
       const phone = document.getElementById("editStudentPhone").value.trim().replace(/\D/g, "");
       const target = document.getElementById("editStudentTarget").value;
@@ -2093,7 +2595,7 @@
       saveBtn.disabled = true;
       saveBtn.innerText = "சேமிக்கப்படுகிறது...";
 
-      const formattedTarget = `${target} [${batch}]`;
+      const formattedTarget = `${target} [${batch}]${wasHold ? " [HOLD]" : ""}`;
       const updatePayload = {
         student_name: name,
         phone_number: phone,
@@ -2224,6 +2726,7 @@
         const devBadgeClass = isFull
           ? "bg-rose-100 text-rose-900 border border-rose-300"
           : (maxDevVal > 3 ? "bg-amber-100 text-amber-950 border border-amber-300" : "bg-sky-50 text-sky-800 border border-sky-200");
+        const onHold = isStudentOnHold(s);
 
         let medBadge = '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold">🇮🇳 தமிழ் வழி</span>';
         if (medUpper === "ENGLISH") {
@@ -2233,8 +2736,11 @@
         }
 
         return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="p-3 font-bold text-slate-900">${s.student_name}</td>
+          <tr class="hover:bg-slate-50 transition ${onHold ? 'bg-rose-50/40' : ''}">
+            <td class="p-3 font-bold text-slate-900">
+              ${s.student_name}
+              ${onHold ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-extrabold">HOLD</span>' : ''}
+            </td>
             <td class="p-3 font-mono font-bold text-indigo-950">${s.phone_number}</td>
             <td class="p-3">
               <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold border border-indigo-200">
@@ -2251,6 +2757,7 @@
             <td class="p-3 text-slate-500">${new Date(s.created_at).toLocaleDateString("ta-IN")}</td>
             <td class="p-3 text-right space-x-2 whitespace-nowrap">
               ${canManageStudents ? `<button type="button" onclick="openEditStudentModal('${s.id}')" class="text-amber-800 hover:underline font-bold text-xs">✏️ திருத்து</button>` : ''}
+              ${canManageStudents ? `<button type="button" onclick="toggleStudentHoldStatus('${s.id}')" class="text-slate-700 hover:underline font-bold text-xs">${onHold ? '▶ Active' : '⏸ Hold'}</button>` : ''}
               ${canManageStudents ? `<button type="button" onclick="updateStudentMedium('${s.id}', '${medUpper}')" class="text-indigo-700 hover:underline font-bold text-xs">🌐 Medium</button>` : ''}
               ${canManageStudents ? `<button type="button" onclick="removePaidStudent('${s.id}', '${s.student_name}')" class="text-rose-600 hover:underline font-bold text-xs">நீக்கு</button>` : '<span class="text-slate-400 text-[11px]">View only</span>'}
             </td>
