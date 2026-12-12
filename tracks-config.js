@@ -14,7 +14,15 @@ export const TRACK_CONFIG = {
     subjects: [
       { id: "physics", label_en: "Physics", label_ta: "இயற்பியல்" },
       { id: "chemistry", label_en: "Chemistry", label_ta: "வேதியியல்" },
-      { id: "biology", label_en: "Biology", label_ta: "உயிரியல்" },
+      {
+        id: "biology",
+        label_en: "Biology",
+        label_ta: "உயிரியல்",
+        bio_subtopics: [
+          { id: "bio_zoology", label_en: "Bio-Zoology", label_ta: "உயிரி-விலங்கியல் (Bio-Zoology)" },
+          { id: "bio_botany", label_en: "Bio-Botany", label_ta: "உயிரி-தாவரவியல் (Bio-Botany)" }
+        ]
+      },
       { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" },
       {
         id: "social_science",
@@ -95,7 +103,15 @@ export const TRACK_CONFIG = {
     subjects: [
       { id: "physics", label_en: "Physics", label_ta: "இயற்பியல்" },
       { id: "chemistry", label_en: "Chemistry", label_ta: "வேதியியல்" },
-      { id: "biology", label_en: "Biology", label_ta: "உயிரியல்" },
+      {
+        id: "biology",
+        label_en: "Biology",
+        label_ta: "உயிரியல்",
+        bio_subtopics: [
+          { id: "bio_zoology", label_en: "Bio-Zoology", label_ta: "உயிரி-விலங்கியல் (Bio-Zoology)" },
+          { id: "bio_botany", label_en: "Bio-Botany", label_ta: "உயிரி-தாவரவியல் (Bio-Botany)" }
+        ]
+      },
       { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" }
     ]
   },
@@ -114,7 +130,15 @@ export const TRACK_CONFIG = {
     subjects: [
       { id: "physics", label_en: "Physics", label_ta: "இயற்பியல்" },
       { id: "chemistry", label_en: "Chemistry", label_ta: "வேதியியல்" },
-      { id: "biology", label_en: "Biology", label_ta: "உயிரியல்" },
+      {
+        id: "biology",
+        label_en: "Biology",
+        label_ta: "உயிரியல்",
+        bio_subtopics: [
+          { id: "bio_zoology", label_en: "Bio-Zoology", label_ta: "உயிரி-விலங்கியல் (Bio-Zoology)" },
+          { id: "bio_botany", label_en: "Bio-Botany", label_ta: "உயிரி-தாவரவியல் (Bio-Botany)" }
+        ]
+      },
       { id: "maths", label_en: "Mathematics", label_ta: "கணிதம்" }
     ]
   },
