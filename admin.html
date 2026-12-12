@@ -2184,6 +2184,21 @@
       renderPaidStudentsTable(filtered);
     }
 
+    function getRegisteredDevicesCount(studentRow) {
+      const raw = studentRow?.registered_devices;
+      if (!raw) return 0;
+      if (Array.isArray(raw)) return raw.length;
+      if (typeof raw === "string") {
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.length : 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+      return 0;
+    }
+
     function renderPaidStudentsTable(list) {
       const tbody = document.getElementById("paidStudentsTable");
       if (!tbody) return;
@@ -2202,7 +2217,13 @@
         const cGrade = (s.grade && s.grade !== 0) ? `Class ${s.grade}` : "All Classes";
         const medUpper = String(s.medium || "TAMIL").toUpperCase();
         const maxDevVal = parseInt(s.max_devices ?? s.allowed_devices ?? 3, 10) || 3;
-        const devLabel = maxDevVal >= 99 ? "📱 ∞ Devices" : `📱 ${maxDevVal} Devices`;
+        const usedDevVal = getRegisteredDevicesCount(s);
+        const isUnlimited = maxDevVal >= 99;
+        const isFull = !isUnlimited && usedDevVal >= maxDevVal;
+        const devLabel = isUnlimited ? `📱 ${usedDevVal} / ∞ used` : `📱 ${usedDevVal} / ${maxDevVal} used`;
+        const devBadgeClass = isFull
+          ? "bg-rose-100 text-rose-900 border border-rose-300"
+          : (maxDevVal > 3 ? "bg-amber-100 text-amber-950 border border-amber-300" : "bg-sky-50 text-sky-800 border border-sky-200");
 
         let medBadge = '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold">🇮🇳 தமிழ் வழி</span>';
         if (medUpper === "ENGLISH") {
@@ -2222,7 +2243,7 @@
               <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-semibold ml-1">
                 ${cGrade}
               </span>
-              <span class="px-2 py-0.5 rounded-lg ${maxDevVal > 3 ? 'bg-amber-100 text-amber-950 border border-amber-300' : 'bg-sky-50 text-sky-800 border border-sky-200'} font-bold ml-1">
+              <span class="px-2 py-0.5 rounded-lg ${devBadgeClass} font-bold ml-1">
                 ${devLabel}
               </span>
             </td>
