@@ -84,6 +84,11 @@
             <span>📲</span> ஆப் நிறுவுக (Install App)
           </button>
 
+          <a href="https://t.me/+ZidtHCD-C-JiOTY1" target="_blank" rel="noopener noreferrer"
+             class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-sky-400 transition">
+            📣 Telegram Channel
+          </a>
+
           <button type="button" id="ownerChangePassBtn" onclick="openChangePasswordModal()"
                   class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl border border-amber-500/40 transition">
             🔑 கடவுச்சொல் மாற்று
@@ -125,7 +130,7 @@
                   class="p-3 rounded-2xl border-2 text-left transition bg-slate-50 hover:bg-indigo-50 text-slate-800 border-slate-200">
             <div class="text-base">📚</div>
             <div class="text-xs font-extrabold mt-1">தேர்வுகள் பட்டியல்</div>
-            <div class="text-[10px] text-slate-500">Edit / View / Backup</div>
+            <div class="text-[10px] text-slate-500">Edit / Share / Backup</div>
           </button>
 
           <button type="button" id="adminTab_upload" onclick="switchAdminSection('upload')"
@@ -139,7 +144,7 @@
                   class="p-3 rounded-2xl border-2 text-left transition bg-slate-50 hover:bg-indigo-50 text-slate-800 border-slate-200">
             <div class="text-base">👥</div>
             <div class="text-xs font-extrabold mt-1">மாணவர் அனுமதி</div>
-            <div class="text-[10px] text-slate-500">Paid Students</div>
+            <div class="text-[10px] text-slate-500">Registered Students</div>
           </button>
 
           <button type="button" id="adminTab_coworkers" onclick="switchAdminSection('coworkers')"
@@ -268,7 +273,6 @@
             </div>
           </div>
 
-          <!-- பாடம் (Subject) & Biology Sub-Folder (Bio-Botany / Bio-Zoology) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 bg-emerald-50/60 border border-emerald-200 rounded-2xl">
             <div>
               <label class="block text-xs font-bold text-emerald-950 mb-1">📖 பாடம் (Subject Folder) *</label>
@@ -698,6 +702,41 @@
       </section>
 
     </main>
+
+    <!-- 📤 SHARE EXAM MODAL (Free Link + Telegram Channel) -->
+    <div id="shareExamModal" style="display:none;" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+        <div class="p-5 bg-indigo-950 text-white flex justify-between items-center">
+          <div>
+            <h3 class="font-bold text-base text-amber-300">📤 தேர்வு இணைப்பைப் பகிர் (Free Share)</h3>
+            <p id="shareExamTitleLabel" class="text-xs text-indigo-200 mt-0.5">தேர்வு</p>
+          </div>
+          <button type="button" onclick="closeShareExamModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center text-sm">
+            ✕
+          </button>
+        </div>
+
+        <div class="p-6 space-y-3 text-xs">
+          <p class="text-slate-600 leading-relaxed">
+            மாணவர்கள் லிங்க்கைத் திறந்ததும் <strong>பெயர் + Roll Number + பதிவு செய்யப்பட்ட 10-இலக்க மொபைல் எண்</strong> கொடுத்தால் மட்டுமே தேர்வுக்குள் நுழைய முடியும்.
+          </p>
+          <textarea id="shareExamMessageBox" rows="5" readonly
+                    class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl font-mono text-xs text-slate-800 outline-none"></textarea>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="copyShareExamMessage()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow transition">
+              📋 Copy Link &amp; Text
+            </button>
+            <button type="button" onclick="shareExamToWhatsApp()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition">
+              WhatsApp
+            </button>
+            <button type="button" onclick="shareExamToTelegram()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl transition">
+              Telegram
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- 🎓 NEXT YEAR UPGRADE MODAL -->
     <div id="nextYearUpgradeModal" style="display:none;" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -1136,6 +1175,7 @@
   <script>
     const SUPABASE_URL = "https://agymotgpqfghoutettpv.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFneW1vdGdwcWZnaG91dGV0dHB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NjA5NzIsImV4cCI6MjEwOTUzNjk3Mn0.KeTw76EwZQimmoPkxzVTWfd0p6WxavLsnhrZCsWmYec";
+    const TELEGRAM_CHANNEL_URL = "https://t.me/+ZidtHCD-C-JiOTY1";
 
     let supabaseClient = null;
     try {
@@ -1172,6 +1212,63 @@
     let activeAdminSubFilter = "ALL";
     let activeAdminDemoOnly = false;
     let activeAdminSection = "results";
+
+    function csvSafeCell(val) {
+      const s = String(val ?? "");
+      const guarded = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+      return `"${guarded.replace(/"/g, '""')}"`;
+    }
+
+    function openShareExamModal(examId) {
+      const exam = allLoadedExams.find(e => String(e.id) === String(examId));
+      if (!exam) return alert("தேர்வு விவரங்கள் கிடைக்கவில்லை!");
+
+      const title = exam.exam_title || exam.title || "தேர்வு";
+      const baseUrl = window.location.href.replace(/admin\.html.*$/i, "exam.html");
+      const examUrl = `${baseUrl}?examId=${encodeURIComponent(exam.id)}`;
+
+      const msg =
+        `⚛ KALAMNESAN PHYSICS — New Test\n` +
+        `📝 ${title}\n` +
+        `🔗 Exam Link: ${examUrl}\n` +
+        `ℹ️ பெயர், Roll No, பதிவு செய்த 10-இலக்க மொபைல் எண் கொடுத்து எழுதவும்.\n` +
+        `📣 Telegram: ${TELEGRAM_CHANNEL_URL}`;
+
+      const labelEl = document.getElementById("shareExamTitleLabel");
+      const boxEl = document.getElementById("shareExamMessageBox");
+      if (labelEl) labelEl.innerText = title;
+      if (boxEl) boxEl.value = msg;
+      document.getElementById("shareExamModal").style.display = "flex";
+    }
+
+    function closeShareExamModal() {
+      document.getElementById("shareExamModal").style.display = "none";
+    }
+
+    async function copyShareExamMessage() {
+      const boxEl = document.getElementById("shareExamMessageBox");
+      if (!boxEl) return;
+      try {
+        await navigator.clipboard.writeText(boxEl.value);
+        alert("✅ தேர்வு இணைப்பு மற்றும் Telegram விவரம் காப்பி செய்யப்பட்டது!");
+      } catch (_) {
+        boxEl.select();
+        document.execCommand("copy");
+        alert("✅ காப்பி செய்யப்பட்டது!");
+      }
+    }
+
+    function shareExamToWhatsApp() {
+      const boxEl = document.getElementById("shareExamMessageBox");
+      if (!boxEl) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(boxEl.value)}`, "_blank", "noopener,noreferrer");
+    }
+
+    function shareExamToTelegram() {
+      const boxEl = document.getElementById("shareExamMessageBox");
+      if (!boxEl) return;
+      window.open(`https://t.me/share/url?url=${encodeURIComponent(TELEGRAM_CHANNEL_URL)}&text=${encodeURIComponent(boxEl.value)}`, "_blank", "noopener,noreferrer");
+    }
 
     function toggleBioSubtopicField(mode = "upload") {
       const subjEl = document.getElementById(mode === "edit" ? "editExamSubjectSelect" : "examSubjectSelect");
@@ -1951,7 +2048,7 @@
       const baseTitle = titleInput || `CLASS ${grade} - PHYSICS TEST`;
       const safeTitle = buildTitleWithSubjectAndBio(baseTitle, subjectVal, bioSubtopicVal);
 
-      const { error } = await supabaseClient.from("exams").insert([{
+      const { data: insertedRows, error } = await supabaseClient.from("exams").insert([{
         title: safeTitle,
         exam_title: safeTitle,
         chapter_name: subCategory,
@@ -1967,7 +2064,7 @@
         is_demo: isDemo,
         pre_test_video_url: preVideoUrl,
         is_published: true
-      }]);
+      }]).select();
 
       btn.disabled = false;
       btn.innerText = "🚀 தேர்வை இணையத்தில் வெளியிடு (Publish Exam)";
@@ -1983,6 +2080,10 @@
         const hintEl = document.getElementById("autoDetectHint");
         if (hintEl) hintEl.classList.add("hidden");
         await loadExamsList();
+        const createdId = insertedRows && insertedRows[0] && insertedRows[0].id;
+        if (createdId && confirm("மாணவர்களுக்கு இப்போதே Share Link திறக்கவா?")) {
+          openShareExamModal(createdId);
+        }
       }
     }
 
@@ -2257,6 +2358,7 @@
             </td>
             <td class="p-3 font-semibold text-slate-600">${qCount} வினாக்கள்</td>
             <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
+              <button onclick="openShareExamModal('${exam.id}')" class="text-sky-800 hover:text-sky-950 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg font-bold text-xs transition border border-sky-200">📤 Share</button>
               ${canEdit ? `<button onclick="openEditExamModal('${exam.id}')" class="text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg font-bold text-xs transition border border-amber-200">✏️ திருத்து</button>` : ''}
               <button onclick="previewExamQuestions('${exam.id}')" class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg font-bold text-xs transition">
                 👁️ பார்
@@ -3181,8 +3283,8 @@
 
       rowsToExport.forEach((row, index) => {
         const date = row.submitted_at ? new Date(row.submitted_at).toLocaleString("ta-IN") : "-";
-        const name = `"${(row.student_name || "").replace(/"/g, '""')}"`;
-        const roll = `"${(row.roll_number || "").replace(/"/g, '""')}"`;
+        const name = csvSafeCell(row.student_name || "");
+        const roll = csvSafeCell(row.roll_number || "");
         const cCount = Number(row.correct_count) || 0;
         const wCount = Number(row.wrong_count) || 0;
         const totalQ = Number(row.total_questions) || 0;
@@ -3215,7 +3317,7 @@
         const wCount = Number(r.wrong_count) || 0;
         const totalQ = Number(r.total_questions) || 0;
         const unCount = (r.unattended_count != null) ? Number(r.unattended_count) : Math.max(0, totalQ - (cCount + wCount));
-        csv += `"${r.student_name}","${r.roll_number || "-"}","${r.total_marks_obtained}","${r.maximum_marks}","${r.percentage}%","${cCount}","${wCount}","${unCount}","${new Date(r.submitted_at).toLocaleString()}"\n`;
+        csv += `${csvSafeCell(r.student_name)},${csvSafeCell(r.roll_number || "-")},"${r.total_marks_obtained}","${r.maximum_marks}","${r.percentage}%","${cCount}","${wCount}","${unCount}","${new Date(r.submitted_at).toLocaleString()}"\n`;
       });
 
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
