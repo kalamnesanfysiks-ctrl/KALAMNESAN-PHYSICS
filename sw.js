@@ -1,4 +1,4 @@
-const CACHE_NAME = "kalamnesan-physics-v3";
+const CACHE_NAME = "kalamnesan-physics-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -55,8 +55,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const requestToFetch = event.request.mode === "navigate"
+    ? new Request(event.request, { cache: "no-store" })
+    : event.request;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(requestToFetch)
       .then((response) => {
         if (response && response.status === 200) {
           const clone = response.clone();
@@ -73,6 +77,11 @@ self.addEventListener("fetch", (event) => {
           if (isExamPage) {
             const fallbackExam = await caches.match("./exam.html");
             if (fallbackExam) return fallbackExam;
+          }
+          const isAdminPage = url.pathname.endsWith("/admin.html") || url.pathname.endsWith("admin.html");
+          if (isAdminPage) {
+            const fallbackAdmin = await caches.match("./admin.html");
+            if (fallbackAdmin) return fallbackAdmin;
           }
           const fallbackIndex = await caches.match("./index.html");
           if (fallbackIndex) return fallbackIndex;
