@@ -77,6 +77,8 @@ export class KalamnesanNav {
     this.state = {
       track: null,
       stream: null,
+      competitiveStream: null,
+      gradeFilter: null,
       medium: null,
       subject: null,
       bioSubtopic: null,
@@ -102,6 +104,8 @@ export class KalamnesanNav {
       this.state = {
         track: saved.track,
         stream: saved.stream || null,
+        competitiveStream: saved.competitiveStream || null,
+        gradeFilter: saved.gradeFilter || null,
         medium: saved.medium || null,
         subject: saved.subject || null,
         bioSubtopic: saved.bioSubtopic || null,
@@ -126,6 +130,10 @@ export class KalamnesanNav {
       }
       if (this.state.medium) {
         this.renderSubjects();
+        return true;
+      }
+      if (this.state.competitiveStream && !this.state.gradeFilter) {
+        this.renderCompetitiveGradePicker(this.state.competitiveStream);
         return true;
       }
       this.selectTrack(this.state.track);
@@ -214,63 +222,16 @@ export class KalamnesanNav {
 
     const matched = allTracks.filter(([key]) => {
       if (rawExam.includes("NDA")) return key === "nda";
-
-      if (
-        rawGrade === "10" ||
-        rawExam.includes("10-A") ||
-        rawExam.includes("10-B") ||
-        rawExam.includes("10TH") ||
-        rawExam.includes("[10")
-      ) {
-        return key === "10th";
-      }
-
-      if (
-        rawGrade === "12" ||
-        rawExam.includes("12-A") ||
-        rawExam.includes("12-B") ||
-        rawExam.includes("12TH") ||
-        rawExam.includes("[12")
-      ) {
-        return key === "12th";
-      }
-
-      if (
-        rawGrade === "11" ||
-        rawExam.includes("11-A") ||
-        rawExam.includes("11-B") ||
-        rawExam.includes("11TH") ||
-        rawExam.includes("[11")
-      ) {
-        return key === "11th";
-      }
-
-      if (
-        rawGrade === "9" ||
-        rawExam.includes("9-A") ||
-        rawExam.includes("9-B") ||
-        rawExam.includes("9TH") ||
-        rawExam.includes("[9")
-      ) {
-        return key === "9th";
-      }
-
-      if (
-        ["6", "7", "8"].includes(rawGrade) ||
-        rawExam.includes("6-8") ||
-        rawExam.includes("MIDDLE") ||
-        rawExam.includes("NMMS")
-      ) {
-        return key === "6_8";
-      }
-
+      if (rawGrade === "10" || rawExam.includes("10-A") || rawExam.includes("10-B") || rawExam.includes("10TH") || rawExam.includes("[10")) return key === "10th";
+      if (rawGrade === "12" || rawExam.includes("12-A") || rawExam.includes("12-B") || rawExam.includes("12TH") || rawExam.includes("[12")) return key === "12th";
+      if (rawGrade === "11" || rawExam.includes("11-A") || rawExam.includes("11-B") || rawExam.includes("11TH") || rawExam.includes("[11")) return key === "11th";
+      if (rawGrade === "9" || rawExam.includes("9-A") || rawExam.includes("9-B") || rawExam.includes("9TH") || rawExam.includes("[9")) return key === "9th";
+      if (["6", "7", "8"].includes(rawGrade) || rawExam.includes("6-8") || rawExam.includes("MIDDLE") || rawExam.includes("NMMS")) return key === "6_8";
       if (rawExam.includes("PG TRB") || rawExam.includes("PG_TRB")) return key === "pg_trb";
       if (rawExam.includes("UG TRB") || rawExam.includes("UG_TRB")) return key === "ug_trb";
       if (rawExam.includes("TRB")) return key === "ug_trb" || key === "pg_trb";
-
       if (rawExam.includes("TET")) return key === "tet";
       if (rawExam.includes("TNPSC") || rawExam.includes("GROUP")) return key === "tnpsc";
-
       return false;
     });
 
@@ -408,6 +369,76 @@ export class KalamnesanNav {
 
     this.container.querySelectorAll(".kn-track-card").forEach((card) => {
       card.addEventListener("click", () => this.selectTrack(card.dataset.track));
+    });
+  }
+
+  selectCompetitiveStream(compKey) {
+    const normalized = String(compKey || "").toLowerCase();
+    if (!["neet", "jee"].includes(normalized)) return;
+
+    this.state.competitiveStream = normalized;
+    this.state.stream = normalized;
+    this.state.track = "12th";
+    this.state.gradeFilter = null;
+    this.state.medium = null;
+    this.state.subject = null;
+    this.state.bioSubtopic = null;
+    this.state.socialSubtopic = null;
+    this.state.subfolder = null;
+    this.saveNavState();
+    this.renderCompetitiveGradePicker(normalized);
+  }
+
+  renderCompetitiveGradePicker(compKey) {
+    if (!this.container) return;
+    const isNeet = compKey === "neet";
+    const titleEn = isNeet ? "NEET Physics & Science" : "JEE Physics & Maths";
+    const titleTa = isNeet ? "நீட் (NEET) — வகுப்பைத் தேர்ந்தெடுக்கவும்" : "ஜே.இ.இ (JEE) — வகுப்பைத் தேர்ந்தெடுக்கவும்";
+
+    this.container.innerHTML = `
+      <div class="kn-nav-wrapper">
+        <button type="button" class="kn-back-btn" id="knBackCompHome">← முகப்பு</button>
+        <div>
+          <h3>${titleTa}</h3>
+          <p class="text-xs text-slate-500 mt-0.5">${titleEn} • State Board கலக்காமல் 11th &amp; 12th தனித்தனியாக</p>
+        </div>
+        <div class="kn-track-grid">
+          <div class="kn-track-card" data-grade="11">
+            <h4>11th Standard (${compKey.toUpperCase()})</h4>
+            <span>11-ஆம் வகுப்பு ${compKey.toUpperCase()} தேர்வுகள்</span>
+            <span class="kn-track-arrow">➔</span>
+          </div>
+          <div class="kn-track-card" data-grade="12">
+            <h4>12th Standard (${compKey.toUpperCase()})</h4>
+            <span>12-ஆம் வகுப்பு ${compKey.toUpperCase()} தேர்வுகள்</span>
+            <span class="kn-track-arrow">➔</span>
+          </div>
+          <div class="kn-track-card" data-grade="ALL">
+            <h4>All Classes (${compKey.toUpperCase()})</h4>
+            <span>11th &amp; 12th அனைத்து ${compKey.toUpperCase()} தேர்வுகள்</span>
+            <span class="kn-track-arrow">➔</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("knBackCompHome").onclick = () => {
+      this.state.competitiveStream = null;
+      this.state.gradeFilter = null;
+      this.state.stream = null;
+      this.saveNavState();
+      this.renderHomePage();
+      this.loadDemoExams();
+    };
+
+    this.container.querySelectorAll(".kn-track-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const g = card.dataset.grade;
+        this.state.gradeFilter = g;
+        this.state.track = g === "11" ? "11th" : "12th";
+        this.saveNavState();
+        this.renderMediumPicker(["ta", "en"]);
+      });
     });
   }
 
@@ -706,6 +737,8 @@ export class KalamnesanNav {
 
     this.state.track = trackId;
     this.state.stream = null;
+    this.state.competitiveStream = null;
+    this.state.gradeFilter = null;
     this.state.medium = null;
     this.state.subject = null;
     this.state.bioSubtopic = null;
@@ -756,6 +789,13 @@ export class KalamnesanNav {
     const cfg = TRACK_CONFIG[this.state.track];
     if (!cfg) return;
     this.state.stream = streamId;
+    if (streamId === "neet" || streamId === "jee") {
+      this.state.competitiveStream = streamId;
+      this.state.gradeFilter = this.state.track === "11th" ? "11" : "12";
+    } else {
+      this.state.competitiveStream = null;
+      this.state.gradeFilter = null;
+    }
     this.saveNavState();
 
     const streamObj = (cfg.streams || []).find((s) => s.id === streamId);
@@ -776,11 +816,14 @@ export class KalamnesanNav {
     if (!this.container) return;
     const allowTa = allowedMediums.includes("ta");
     const allowEn = allowedMediums.includes("en");
+    const compBadge = this.state.competitiveStream
+      ? ` • ${this.state.competitiveStream.toUpperCase()} (${this.state.gradeFilter === "ALL" ? "11th & 12th" : `Class ${this.state.gradeFilter}`})`
+      : "";
 
     this.container.innerHTML = `
       <div class="kn-nav-wrapper">
         <button type="button" class="kn-back-btn" id="knBackMedParent">← Back</button>
-        <h3>தேர்வு மொழியைத் தேர்ந்தெடுக்கவும் (Select Medium)</h3>
+        <h3>தேர்வு மொழியைத் தேர்ந்தெடுக்கவும் (Select Medium)${escapeHtml(compBadge)}</h3>
         <div class="kn-medium-grid">
           ${allowTa ? `<div class="kn-med-card" data-med="ta"><h4>தமிழ் வழி (Tamil Medium)</h4></div>` : ""}
           ${allowEn ? `<div class="kn-med-card" data-med="en"><h4>English Medium</h4></div>` : ""}
@@ -788,6 +831,10 @@ export class KalamnesanNav {
       </div>
     `;
     document.getElementById("knBackMedParent").onclick = () => {
+      if (this.state.competitiveStream && this.state.gradeFilter) {
+        this.renderCompetitiveGradePicker(this.state.competitiveStream);
+        return;
+      }
       const cfg = TRACK_CONFIG[this.state.track];
       if (cfg && Array.isArray(cfg.streams) && cfg.streams.length > 1) {
         this.renderStreamPicker(cfg);
@@ -827,7 +874,9 @@ export class KalamnesanNav {
       const streamObj = (cfg.streams || []).find((s) => s.id === this.state.stream);
       const allowed = (streamObj && Array.isArray(streamObj.mediums)) ? streamObj.mediums : cfg.allowed_mediums;
       if (allowed.length === 1 && allowed[0] === "en") {
-        if (Array.isArray(cfg.streams) && cfg.streams.length > 1) {
+        if (this.state.competitiveStream) {
+          this.renderCompetitiveGradePicker(this.state.competitiveStream);
+        } else if (Array.isArray(cfg.streams) && cfg.streams.length > 1) {
           this.renderStreamPicker(cfg);
         } else {
           this.renderHomePage();
@@ -1043,6 +1092,76 @@ export class KalamnesanNav {
     return true;
   }
 
+  filterExamsByStreamAndGrade(rows) {
+    const gradeMap = { "6_8": 7, "9th": 9, "10th": 10, "11th": 11, "12th": 12 };
+    const isTrbTrack = this.state.track === "ug_trb" || this.state.track === "pg_trb";
+    const medUpper = this.state.medium === "en" ? "ENGLISH" : "TAMIL";
+    const subfolderKey = this.state.subfolder || "unit_wise";
+    const activeStream = this.state.competitiveStream || this.state.stream || "";
+
+    return (rows || [])
+      .filter((e) => e.is_published !== false)
+      .filter((e) => {
+        const rowGrade = parseInt(e.grade) || 0;
+        const rowType = String(e.exam_type || "BOARD").toUpperCase();
+        const titleText = String(e.exam_title || e.title || "").toUpperCase();
+
+        if (activeStream === "neet") {
+          const isNeetRow = rowType.includes("NEET") || titleText.includes("NEET");
+          if (!isNeetRow) return false;
+          if (this.state.gradeFilter && this.state.gradeFilter !== "ALL") {
+            const targetG = parseInt(this.state.gradeFilter, 10);
+            if (rowGrade !== targetG) return false;
+          }
+        } else if (activeStream === "jee") {
+          const isJeeRow = rowType.includes("JEE") || titleText.includes("JEE");
+          if (!isJeeRow) return false;
+          if (this.state.gradeFilter && this.state.gradeFilter !== "ALL") {
+            const targetG = parseInt(this.state.gradeFilter, 10);
+            if (rowGrade !== targetG) return false;
+          }
+        } else if (activeStream === "tn_board") {
+          if (!rowType.includes("BOARD") && !rowType.includes("STATE")) return false;
+          const gradeNum = gradeMap[this.state.track] || null;
+          if (gradeNum && rowGrade !== gradeNum) return false;
+        } else if (this.state.track === "nda") {
+          if (!titleText.includes("NDA") && !rowType.includes("NDA")) return false;
+          if (this.state.stream === "nda_maths_series" && this.state.subject !== "maths") return false;
+        } else if (this.state.track === "tet") {
+          if (!titleText.includes("TET") && !rowType.includes("TET")) return false;
+        } else if (this.state.track === "tnpsc") {
+          if (!titleText.includes("TNPSC") && !titleText.includes("GROUP") && !rowType.includes("TNPSC")) return false;
+        } else if (this.state.track === "6_8") {
+          if (![6, 7, 8].includes(rowGrade) && !titleText.includes("6-8") && !titleText.includes("NMMS")) return false;
+        } else if (isTrbTrack) {
+          if ([6, 7, 8, 9, 10, 11, 12].includes(rowGrade)) return false;
+          const trbTag = this.state.track === "pg_trb" ? "PG TRB" : "UG TRB";
+          const hasTrbLabel = titleText.includes("TRB") || rowType.includes("TRB");
+          if (hasTrbLabel && !titleText.includes(trbTag) && !rowType.includes(trbTag.replace(" ", "_"))) return false;
+        } else {
+          const gradeNum = gradeMap[this.state.track] || null;
+          if (gradeNum && rowGrade !== gradeNum) return false;
+        }
+
+        const rowMed = String(e.medium || "TAMIL").toUpperCase();
+        if (this.state.medium && rowMed !== medUpper && rowMed !== "ALL" && rowMed !== "BOTH") return false;
+
+        if (!this.matchesSelectedSubject(e)) return false;
+
+        const rawSub = String(e.sub_category || e.chapter_name || "").toUpperCase();
+
+        if (subfolderKey === "map") return rawSub.includes("MAP") || titleText.includes("MAP") || titleText.includes("வரைபடம்");
+        if (subfolderKey === "pyq") return rawSub.includes("PYQ") || titleText.includes("PYQ");
+        if (subfolderKey === "created") return rawSub.includes("CREAT") || rawSub.includes("INTERNAL") || titleText.includes("CREAT") || titleText.includes("உள்");
+        if (subfolderKey === "revision") return rawSub.includes("COMBO") || rawSub.includes("MODEL") || titleText.includes("COMBO") || titleText.includes("மாதிரி");
+        return !rawSub.includes("PYQ") && !rawSub.includes("CREAT") && !rawSub.includes("COMBO") && !rawSub.includes("MODEL") && !rawSub.includes("MAP");
+      })
+      .map((r) => ({
+        ...r,
+        question_count: r.question_count ?? getQuestionCount(r.questions)
+      }));
+  }
+
   async fetchLegacyMatchingExams() {
     if (!this.supabase || !this.supabase.from) return [];
     try {
@@ -1052,71 +1171,7 @@ export class KalamnesanNav {
         .order("created_at", { ascending: false });
 
       if (error || !Array.isArray(data)) return [];
-
-      const gradeMap = { "6_8": 7, "9th": 9, "10th": 10, "11th": 11, "12th": 12 };
-      const gradeNum = gradeMap[this.state.track] || null;
-      const isTrbTrack = this.state.track === "ug_trb" || this.state.track === "pg_trb";
-      const medUpper = this.state.medium === "en" ? "ENGLISH" : "TAMIL";
-      const subfolderKey = this.state.subfolder || "unit_wise";
-
-      return data
-        .filter((e) => e.is_published !== false)
-        .filter((e) => {
-          const rowGrade = parseInt(e.grade) || 0;
-          const rowType = String(e.exam_type || "BOARD").toUpperCase();
-          const titleText = String(e.exam_title || e.title || "").toUpperCase();
-
-          if (this.state.track === "nda") {
-            if (!titleText.includes("NDA") && !rowType.includes("NDA")) return false;
-            if (this.state.stream === "nda_maths_series" && this.state.subject !== "maths") {
-              return false;
-            }
-          } else if (this.state.track === "tet") {
-            return titleText.includes("TET") || rowType.includes("TET");
-          } else if (this.state.track === "tnpsc") {
-            return titleText.includes("TNPSC") || titleText.includes("GROUP") || rowType.includes("TNPSC");
-          } else if (this.state.track === "6_8") {
-            return [6, 7, 8].includes(rowGrade) || titleText.includes("6-8") || titleText.includes("NMMS");
-          } else if (isTrbTrack) {
-            if ([6, 7, 8, 9, 10, 11, 12].includes(rowGrade)) return false;
-            const trbTag = this.state.track === "pg_trb" ? "PG TRB" : "UG TRB";
-            const hasTrbLabel = titleText.includes("TRB") || rowType.includes("TRB");
-            if (hasTrbLabel && !titleText.includes(trbTag) && !rowType.includes(trbTag.replace(" ", "_"))) {
-              return false;
-            }
-          } else {
-            if (gradeNum && rowGrade !== gradeNum) return false;
-          }
-
-          const rowMed = String(e.medium || "TAMIL").toUpperCase();
-          if (rowMed !== medUpper && rowMed !== "ALL" && rowMed !== "BOTH") return false;
-
-          if (this.state.stream === "tn_board" && !rowType.includes("BOARD") && !rowType.includes("STATE")) return false;
-          if (this.state.stream === "neet" && !rowType.includes("NEET")) return false;
-          if (this.state.stream === "jee" && !rowType.includes("JEE")) return false;
-
-          if (!this.matchesSelectedSubject(e)) return false;
-
-          const rawSub = String(e.sub_category || e.chapter_name || "").toUpperCase();
-
-          if (subfolderKey === "map") {
-            return rawSub.includes("MAP") || titleText.includes("MAP") || titleText.includes("வரைபடம்");
-          }
-          if (subfolderKey === "pyq") {
-            return rawSub.includes("PYQ") || titleText.includes("PYQ");
-          }
-          if (subfolderKey === "created") {
-            return rawSub.includes("CREAT") || rawSub.includes("INTERNAL") || titleText.includes("CREAT") || titleText.includes("உள்");
-          }
-          if (subfolderKey === "revision") {
-            return rawSub.includes("COMBO") || rawSub.includes("MODEL") || titleText.includes("COMBO") || titleText.includes("மாதிரி");
-          }
-          return !rawSub.includes("PYQ") && !rawSub.includes("CREAT") && !rawSub.includes("COMBO") && !rawSub.includes("MODEL") && !rawSub.includes("MAP");
-        })
-        .map((r) => ({
-          ...r,
-          question_count: r.question_count ?? getQuestionCount(r.questions)
-        }));
+      return this.filterExamsByStreamAndGrade(data);
     } catch (_) {
       return [];
     }
@@ -1125,13 +1180,17 @@ export class KalamnesanNav {
   async loadTestList() {
     if (!this.container) return;
     this.saveNavState();
-    const folderLabel = [this.state.track, this.state.subject, this.state.bioSubtopic, this.state.socialSubtopic, this.state.subfolder].filter(Boolean).join(" / ");
+    const gradeLabel = this.state.competitiveStream
+      ? (this.state.gradeFilter === "ALL" ? "11th & 12th" : `Class ${this.state.gradeFilter}`)
+      : this.state.track;
+    const folderLabel = [this.state.competitiveStream?.toUpperCase(), gradeLabel, this.state.subject, this.state.bioSubtopic, this.state.socialSubtopic, this.state.subfolder].filter(Boolean).join(" / ");
+
     this.container.innerHTML = `
       <div class="kn-nav-wrapper">
         <button type="button" class="kn-back-btn" id="knBackTestList">← Back</button>
         <div>
           <h3>தேர்வுகள் பட்டியல் (Available Tests)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">📂 ${folderLabel || "All Tests"}</p>
+          <p class="text-xs text-slate-500 mt-0.5">📂 ${escapeHtml(folderLabel || "All Tests")}</p>
         </div>
         <div id="knTestListContainer" class="kn-test-grid">
           <div class="kn-loading">தேர்வுகள் ஏற்றப்படுகின்றன...</div>
@@ -1144,8 +1203,9 @@ export class KalamnesanNav {
     if (!container) return;
 
     let examsToRender = [];
+    const isStrictStream = this.state.competitiveStream === "neet" || this.state.competitiveStream === "jee";
 
-    if (this.state.subfolder !== "map" && !this.state.bioSubtopic) {
+    if (!isStrictStream && this.state.subfolder !== "map" && !this.state.bioSubtopic) {
       try {
         if (this.supabase && typeof this.supabase.rpc === "function") {
           const { data, error } = await this.supabase.rpc("get_exams_by_folder", {
@@ -1155,7 +1215,7 @@ export class KalamnesanNav {
             p_medium: this.state.medium
           });
           if (!error && Array.isArray(data) && data.length > 0) {
-            examsToRender = data;
+            examsToRender = this.filterExamsByStreamAndGrade(data);
           }
         }
       } catch (_) {}
@@ -1166,7 +1226,8 @@ export class KalamnesanNav {
     }
 
     if (examsToRender.length === 0) {
-      container.innerHTML = `<div class="kn-empty">இப்பிரிவில் தற்போது தேர்வுகள் எதுவும் பதிவேற்றப்படவில்லை.</div>`;
+      const label = isStrictStream ? `${this.state.competitiveStream.toUpperCase()} (${gradeLabel})` : "இப்பிரிவில்";
+      container.innerHTML = `<div class="kn-empty">${escapeHtml(label)} தற்போது தேர்வுகள் எதுவும் பதிவேற்றப்படவில்லை.</div>`;
       return;
     }
 
