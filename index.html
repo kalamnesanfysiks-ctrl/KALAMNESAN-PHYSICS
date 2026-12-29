@@ -423,7 +423,7 @@
       <div id="knPortalRoot"></div>
     </section>
 
-    <!-- Compact Official Channels Footer -->
+    <!-- Compact Official Channels Footer (5 Channels) -->
     <footer class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <div class="text-center sm:text-left">
         <div class="font-extrabold text-slate-900">KALAMNESAN PHYSICS — Official Channels</div>
@@ -442,9 +442,13 @@
            class="px-3.5 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 font-bold border border-pink-200 transition">
           📷 Instagram
         </a>
-        <a href="https://wa.me/919629352298" target="_blank" rel="noopener noreferrer"
+        <a href="https://www.facebook.com/people/Kalam-Nesan-Physics/pfbid0kL4D594pKRZyKx9M8qWHQC6jrEYmXRwygfrqvWQK27xwDek4QTSJoWEustEHmF6kl/" target="_blank" rel="noopener noreferrer"
+           class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold border border-indigo-200 transition">
+          📘 Facebook
+        </a>
+        <a href="https://whatsapp.com/channel/0029Vb9GHKdJpe8gM0X07s11" target="_blank" rel="noopener noreferrer"
            class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold border border-emerald-200 transition">
-          💬 WhatsApp
+          💬 WhatsApp Channel
         </a>
       </div>
     </footer>
@@ -498,7 +502,6 @@
       }
     } catch (_) {}
 
-    // Move rendered demo section into the Free Demo modal so the main portal stays clean
     function syncDemoSectionIntoModal() {
       const root = document.getElementById("knPortalRoot");
       const modalBody = document.getElementById("knDemoModalBody");
@@ -521,6 +524,33 @@
       if (modal) modal.style.display = "none";
     }
 
+    function renderFallbackCompetitiveGradePicker(compKey) {
+      const root = document.getElementById("knPortalRoot");
+      if (!root) return;
+      const label = compKey.toUpperCase();
+      root.innerHTML = `
+        <div class="kn-nav-wrapper">
+          <button type="button" class="kn-back-btn" onclick="applyPortalQuickPill('ALL')">← முகப்பு</button>
+          <div>
+            <h3>${label} — வகுப்பைத் தேர்ந்தெடுக்கவும்</h3>
+            <p class="text-xs text-slate-500 mt-0.5">State Board கலக்காமல் 11th &amp; 12th தனித்தனியாக</p>
+          </div>
+          <div class="kn-track-grid">
+            <div class="kn-track-card" onclick="window.__knNavInstance?.selectTrack?.('11th')">
+              <h4>11th Standard (${label})</h4>
+              <span>11-ஆம் வகுப்பு ${label} தேர்வுகள்</span>
+              <span class="kn-track-arrow">➔</span>
+            </div>
+            <div class="kn-track-card" onclick="window.__knNavInstance?.selectTrack?.('12th')">
+              <h4>12th Standard (${label})</h4>
+              <span>12-ஆம் வகுப்பு ${label} தேர்வுகள்</span>
+              <span class="kn-track-arrow">➔</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function applyPortalQuickPill(pillKey) {
       document.querySelectorAll("#knQuickTrackPills .kn-pill-btn").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-pill") === pillKey);
@@ -539,12 +569,22 @@
       }
 
       root.dataset.knQuickFilter = pillKey;
+
+      if (pillKey === "NEET" || pillKey === "JEE") {
+        const compKey = pillKey.toLowerCase();
+        if (navInst && typeof navInst.selectCompetitiveStream === "function") {
+          navInst.selectCompetitiveStream(compKey);
+        } else {
+          renderFallbackCompetitiveGradePicker(compKey);
+        }
+        root.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+
       const pillToTrack = {
         "BOARD-12": "12th",
         "BOARD-11": "11th",
         "BOARD-10": "10th",
-        "NEET": "12th",
-        "JEE": "12th",
         "TRB": "pg_trb"
       };
       const trackId = pillToTrack[pillKey];
