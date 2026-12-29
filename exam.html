@@ -208,7 +208,6 @@
 
   <!-- 2. Exam Content Container -->
   <main class="max-w-3xl mx-auto px-4 mt-6 hidden" id="examContent">
-    <!-- Consistent Sub-Folder Path & Video Bar -->
     <div id="examHierarchyBar" class="bg-slate-800/70 border border-slate-700/80 px-4 py-3 rounded-2xl mb-4 flex items-center justify-between gap-3 flex-wrap">
       <div class="flex items-center gap-2 text-xs text-slate-300 flex-wrap" id="examBreadcrumbText">
         <span>📂</span>
@@ -298,6 +297,10 @@
 
         <a href="index.html" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-6 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center gap-2">
           <span>🏠</span> முகப்புப் பக்கம் செல்
+        </a>
+
+        <a href="https://t.me/+ZidtHCD-C-JiOTY1" target="_blank" rel="noopener noreferrer" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-6 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center gap-2 border border-sky-400">
+          <span>📣</span> Telegram சேனல்
         </a>
 
         <button type="button" onclick="openMyResultsModal()" class="bg-slate-900 hover:bg-slate-950 text-amber-300 font-bold px-6 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center gap-2 border border-amber-500/40">
@@ -507,6 +510,7 @@
   <script>
     const SUPABASE_URL = 'https://agymotgpqfghoutettpv.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFneW1vdGdwcWZnaG91dGV0dHB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NjA5NzIsImV4cCI6MjEwOTUzNjk3Mn0.KeTw76EwZQimmoPkxzVTWfd0p6WxavLsnhrZCsWmYec';
+    const TELEGRAM_CHANNEL_URL = 'https://t.me/+ZidtHCD-C-JiOTY1';
 
     const SUB_FOLDER_NAMES = {
       BOOK_BACK: 'Book Back Direct',
@@ -543,8 +547,13 @@
     let missedQuestionIndices = [];
 
     const urlParams = new URLSearchParams(window.location.search);
-    const examId = urlParams.get('id');
+    const examId = urlParams.get('id') || urlParams.get('examId') || urlParams.get('set');
     const isDemoMode = urlParams.get('demo') === '1';
+
+    function normalizeIndianPhone(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      return digits.length > 10 ? digits.slice(-10) : digits;
+    }
 
     async function requestWakeLock() {
       try {
@@ -912,7 +921,7 @@
 
       const name = nameEl ? nameEl.value.trim() : '';
       const roll = rollEl ? rollEl.value.trim() : '';
-      const phone = (phoneEl ? phoneEl.value.trim() : '').replace(/\D/g, '');
+      const phone = normalizeIndianPhone(phoneEl ? phoneEl.value.trim() : '');
 
       if (!name || !roll || phone.length !== 10) {
         alert('தயவுசெய்து உங்கள் பெயர், பதிவு எண் மற்றும் 10-இலக்க மொபைல் எண்ணை சரியாக உள்ளிடவும்!');
@@ -1663,6 +1672,7 @@
                   `📝 *தேர்வு:* ${title}%0A` +
                   `🎯 *பெற்ற மதிப்பெண்:* ${scoreText}%0A` +
                   `📊 *சதவீதம்:* ${percentText}%0A%0A` +
+                  `📣 Telegram: ${encodeURIComponent(TELEGRAM_CHANNEL_URL)}%0A` +
                   `✨ _கலாம்நேசன் இயற்பியல் தேர்வுத் தளத்தில் கலந்துகொண்டு சிறப்பான தேர்ச்சியைப் பெற்றுள்ளார்!_`;
 
       window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank', 'noopener,noreferrer');
