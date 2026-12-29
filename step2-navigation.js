@@ -84,6 +84,7 @@ export class KalamnesanNav {
       subfolder: null
     };
     this.student = getSavedStudentProfile();
+    window.__knNavInstance = this;
   }
 
   saveNavState() {
@@ -375,6 +376,10 @@ export class KalamnesanNav {
         </section>
       </div>
     `;
+
+    if (typeof window.syncDemoSectionIntoModal === "function") {
+      window.syncDemoSectionIntoModal();
+    }
 
     document.getElementById("knOpenStudentResultsBtn")?.addEventListener("click", () => {
       this.openUnitWiseResultsModal();
@@ -679,6 +684,10 @@ export class KalamnesanNav {
         </div>
       </div>
     `).join("");
+
+    if (typeof window.syncDemoSectionIntoModal === "function") {
+      window.syncDemoSectionIntoModal();
+    }
 
     demoGrid.querySelectorAll(".kn-btn-video").forEach((b) => {
       b.addEventListener("click", () => this.showVideoModal(decodeURIComponent(b.dataset.video || "")));
