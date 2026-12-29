@@ -18,7 +18,7 @@
     @import url('https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;600;700;800&display=swap');
     body { font-family: 'Mukta Malar', 'Segoe UI', sans-serif; }
 
-    /* Lightweight Science Pill & Navigation Card Styles */
+    /* Attractive Top-Left Science Emoji Pills */
     .kn-pill-btn {
       display: inline-flex;
       align-items: center;
@@ -27,19 +27,34 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
-      background: #f1f5f9;
+      background: #f8fafc;
       color: #0f172a;
-      border: 1px solid #cbd5e1;
+      border: 1.5px solid #cbd5e1;
+      border-left: 4px solid #4f46e5;
       cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
       will-change: transform;
+      white-space: nowrap;
     }
-    .kn-pill-btn:hover,
-    .kn-pill-btn.active {
-      background: #1e1b4b;
-      color: #fcd34d;
+    .kn-pill-btn[data-pill="BOARD-12"] { border-left-color: #d97706; }
+    .kn-pill-btn[data-pill="BOARD-11"] { border-left-color: #2563eb; }
+    .kn-pill-btn[data-pill="BOARD-10"] { border-left-color: #059669; }
+    .kn-pill-btn[data-pill="NEET"]     { border-left-color: #e11d48; }
+    .kn-pill-btn[data-pill="JEE"]      { border-left-color: #ea580c; }
+    .kn-pill-btn[data-pill="TRB"]      { border-left-color: #7c3aed; }
+
+    .kn-pill-btn:hover {
+      background: #eef2ff;
       border-color: #4f46e5;
       transform: translateY(-1px);
+      box-shadow: 0 6px 14px -8px rgba(79, 70, 229, 0.45);
+    }
+    .kn-pill-btn.active {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #fde047;
+      border-color: #f59e0b;
+      border-left-color: #fde047;
+      box-shadow: 0 8px 18px -8px rgba(30, 27, 75, 0.65);
     }
 
     .kn-nav-wrapper {
@@ -88,6 +103,7 @@
       position: relative;
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border: 1.5px solid #e2e8f0;
+      border-left: 4px solid #4f46e5;
       border-radius: 18px;
       padding: 18px 40px 18px 18px;
       cursor: pointer;
@@ -326,20 +342,21 @@
       </a>
     </section>
 
-    <!-- Compact Entry Pills (First-Step Focus) -->
+    <!-- Top-Left Entry Pills (First-Step Focus) -->
     <section class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
-      <div class="flex items-center justify-between flex-wrap gap-2">
-        <div>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="shrink-0">
           <h2 class="text-sm sm:text-base font-extrabold text-slate-900">பிரிவைத் தேர்ந்தெடுக்கவும்</h2>
           <p class="text-[11px] text-slate-500">உங்கள் வகுப்பு அல்லது தேர்வைத் தொட்டு உள்ளே செல்லுங்கள்</p>
         </div>
-        <div class="flex items-center gap-1.5 flex-wrap" id="knQuickTrackPills">
-          <button type="button" data-pill="ALL" onclick="applyPortalQuickPill('ALL')" class="kn-pill-btn active">அனைத்தும்</button>
-          <button type="button" data-pill="BOARD-12" onclick="applyPortalQuickPill('BOARD-12')" class="kn-pill-btn">12th Board</button>
-          <button type="button" data-pill="BOARD-11" onclick="applyPortalQuickPill('BOARD-11')" class="kn-pill-btn">11th Board</button>
-          <button type="button" data-pill="BOARD-10" onclick="applyPortalQuickPill('BOARD-10')" class="kn-pill-btn">10th Board</button>
-          <button type="button" data-pill="NEET" onclick="applyPortalQuickPill('NEET')" class="kn-pill-btn">NEET</button>
-          <button type="button" data-pill="JEE" onclick="applyPortalQuickPill('JEE')" class="kn-pill-btn">JEE</button>
+        <div class="flex items-center gap-1.5 flex-wrap overflow-x-auto pb-1 sm:pb-0" id="knQuickTrackPills">
+          <button type="button" data-pill="ALL" onclick="applyPortalQuickPill('ALL')" class="kn-pill-btn active">✨ அனைத்தும்</button>
+          <button type="button" data-pill="BOARD-12" onclick="applyPortalQuickPill('BOARD-12')" class="kn-pill-btn">⚛️ 12th Board</button>
+          <button type="button" data-pill="BOARD-11" onclick="applyPortalQuickPill('BOARD-11')" class="kn-pill-btn">🧲 11th Board</button>
+          <button type="button" data-pill="BOARD-10" onclick="applyPortalQuickPill('BOARD-10')" class="kn-pill-btn">📐 10th Board</button>
+          <button type="button" data-pill="NEET" onclick="applyPortalQuickPill('NEET')" class="kn-pill-btn">🧬 NEET</button>
+          <button type="button" data-pill="JEE" onclick="applyPortalQuickPill('JEE')" class="kn-pill-btn">🚀 JEE</button>
+          <button type="button" data-pill="TRB" onclick="applyPortalQuickPill('TRB')" class="kn-pill-btn">🎓 TRB/TET</button>
         </div>
       </div>
 
@@ -450,16 +467,32 @@
         btn.classList.toggle("active", btn.getAttribute("data-pill") === pillKey);
       });
       const root = document.getElementById("knPortalRoot");
+      const navInst = window.__knNavInstance;
       if (!root) return;
+
       if (pillKey === "ALL") {
         root.dataset.knQuickFilter = "";
+        if (navInst && typeof navInst.renderHomePage === "function") {
+          navInst.renderHomePage();
+          navInst.loadDemoExams?.();
+        }
         return;
       }
+
       root.dataset.knQuickFilter = pillKey;
-      const targetCard = Array.from(root.querySelectorAll(".kn-track-card")).find(el =>
-        el.textContent.toUpperCase().includes(pillKey.split("-")[0])
-      );
-      if (targetCard) targetCard.click();
+      const pillToTrack = {
+        "BOARD-12": "12th",
+        "BOARD-11": "11th",
+        "BOARD-10": "10th",
+        "NEET": "12th",
+        "JEE": "12th",
+        "TRB": "pg_trb"
+      };
+      const trackId = pillToTrack[pillKey];
+      if (navInst && trackId && typeof navInst.selectTrack === "function") {
+        navInst.selectTrack(trackId);
+        root.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     }
 
     // PWA Installation Handler
