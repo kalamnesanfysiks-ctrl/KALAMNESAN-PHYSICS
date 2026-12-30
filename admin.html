@@ -39,11 +39,16 @@
 
       <div class="space-y-3 pt-2 text-left">
         <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">பெயர் (Co-Worker என்றால் மட்டும் - Optional)</label>
+          <input type="text" id="adminLoginNameInput" placeholder="உங்கள் பெயர் (அல்லது காலியாக விடவும்)"
+                 class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white outline-none focus:border-amber-400">
+        </div>
+        <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">ரகசியக் கடவுச்சொல் (Password) *</label>
           <input type="password" id="adminPasswordInput" placeholder="••••••••"
                  class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white outline-none focus:border-amber-400 tracking-wider">
         </div>
-        <p id="authErrorMsg" class="text-rose-400 text-xs font-semibold hidden">❌ கடவுச்சொல் தவறானது! அணுகல் மறுக்கப்பட்டது.</p>
+        <p id="authErrorMsg" class="text-rose-400 text-xs font-semibold hidden">❌ கடவுச்சொல் தவறானது அல்லது கணக்கு முடக்கப்பட்டுள்ளது! அணுகல் மறுக்கப்பட்டது.</p>
       </div>
 
       <div class="pt-2 flex gap-2">
@@ -110,7 +115,7 @@
         <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-slate-900">🧭 கட்டுப்பாட்டுப் பட்டியல் (Admin Quick Index)</h2>
-            <p class="text-[11px] text-slate-500">தேவையான பிரிவை மட்டும் ஒரு க்ளிக்கில் திறந்து பார்க்கலாம்</p>
+            <p class="text-[11px] text-slate-500">உங்களுக்கு அனுமதிக்கப்பட்ட பிரிவுகளை மட்டும் ஒரு க்ளிக்கில் திறந்து பார்க்கலாம்</p>
           </div>
           <button type="button" id="adminTab_ALL" onclick="switchAdminSection('ALL')"
                   class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border transition">
@@ -156,14 +161,14 @@
         </div>
       </section>
 
-      <!-- 0️⃣ OWNER ONLY: Co-Worker & Permission Management -->
+      <!-- 0️⃣ OWNER ONLY: Co-Worker & Permission Management (Level 1 Enhanced) -->
       <section id="ownerCoWorkerSection" data-admin-section="coworkers" style="display: none;" class="bg-white p-6 md:p-8 rounded-3xl border-2 border-amber-300 shadow-sm space-y-5">
         <div class="border-b border-slate-100 pb-3 flex items-center justify-between flex-wrap gap-2">
           <div>
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
               <span>🛡️</span> Co-Worker &amp; Permission Management (Owner Only)
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">உதவியாளர் / Co-Worker-க்குத் தேவையான அனுமதிகளை மட்டும் வழங்கலாம்; Password மாற்றும் உரிமை Owner-க்கு மட்டுமே</p>
+            <p class="text-xs text-slate-500 mt-0.5">ஒவ்வொரு Co-Worker-க்கும் எந்த அம்சம் தெரியணும், எது வேண்டாம் என்பதை நீங்களே தீர்மானிக்கலாம்</p>
           </div>
           <span class="text-xs bg-amber-100 text-amber-950 font-extrabold px-3 py-1 rounded-full">👑 Owner Controls</span>
         </div>
@@ -182,31 +187,59 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-4 text-xs font-bold text-slate-700 pt-1">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" id="permUpload" checked class="rounded text-indigo-600">
-              <span>📤 தேர்வு பதிவேற்றம்</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" id="permEdit" checked class="rounded text-indigo-600">
-              <span>✏️ தேர்வு திருத்தம்</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" id="permStudents" class="rounded text-indigo-600">
-              <span>👥 மாணவர் அனுமதி</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" id="permResults" checked class="rounded text-indigo-600">
-              <span>📊 முடிவுகள் &amp; CSV</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" id="permDelete" class="rounded text-rose-600">
-              <span class="text-rose-700">🗑️ தேர்வு நீக்கம் (Delete)</span>
-            </label>
+          <div class="pt-1 border-t border-slate-200 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-extrabold text-slate-800">அனுமதிகள் (Permissions):</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="applyCoWorkerPreset('DATA_ENTRY')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-indigo-50 text-[11px] font-bold text-slate-700">Preset: Data Entry</button>
+                <button type="button" onclick="applyCoWorkerPreset('RESULTS_ONLY')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-indigo-50 text-[11px] font-bold text-slate-700">Preset: Results Only</button>
+                <button type="button" onclick="applyCoWorkerPreset('FULL_NO_DELETE')" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-50 text-[11px] font-bold text-emerald-800">Preset: All (No Delete)</button>
+                <button type="button" onclick="applyCoWorkerPreset('CLEAR')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 hover:bg-rose-50 text-[11px] font-bold text-rose-700">Clear All</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs font-bold text-slate-700 pt-1">
+              <label class="inline-flex items-center gap-2 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300">
+                <input type="checkbox" id="permUpload" checked class="rounded text-indigo-600">
+                <span>📤 புதிய தேர்வு பதிவேற்றம்</span>
+              </label>
+              <label class="inline-flex items-center gap-2 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300">
+                <input type="checkbox" id="permEdit" checked class="rounded text-indigo-600">
+                <span>✏️ தேர்வு திருத்தம் (Edit)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300">
+                <input type="checkbox" id="permExamsView" checked class="rounded text-indigo-600">
+                <span>📚 தேர்வுகள் பட்டியல் &amp; Preview</span>
+              </label>
+              <label class="inline-flex items-center gap-2 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300">
+                <input type="checkbox" id="permShare" checked class="rounded text-indigo-600">
+                <span>🔗 Share Link &amp; Backup JSON</span>
+              </label>
+              <label class="inline-flex items-center gap-2 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300">
+                <input type="checkbox" id="permStudents" class="rounded text-indigo-600">
+                <span>👥 மாணவர் அனுமதி (Add/Edit/Hold)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300">
+                <input type="checkbox" id="permResults" checked class="rounded text-indigo-600">
+                <span>📊 தேர்வு முடிவுகள் &amp; CSV</span>
+              </label>
+              <label class="inline-flex items-center gap-2 p-2.5 bg-rose-50/70 rounded-xl border border-rose-200 cursor-pointer hover:border-rose-400">
+                <input type="checkbox" id="permDelete" class="rounded text-rose-600">
+                <span class="text-rose-700">🗑️ தேர்வு நீக்கம் (Delete)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 p-2.5 bg-rose-50/70 rounded-xl border border-rose-200 cursor-pointer hover:border-rose-400">
+                <input type="checkbox" id="permDeleteStudents" class="rounded text-rose-600">
+                <span class="text-rose-700">🗑️ மாணவர் நீக்கம் (Remove Student)</span>
+              </label>
+            </div>
           </div>
 
-          <div class="flex justify-end">
-            <button type="button" onclick="addOrUpdateCoWorker()"
+          <div class="flex justify-end gap-2">
+            <button type="button" id="cancelEditCoWorkerBtn" onclick="resetCoWorkerForm()" style="display: none;"
+                    class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs transition">
+              ரத்து செய்
+            </button>
+            <button type="button" id="saveCoWorkerBtn" onclick="addOrUpdateCoWorker()"
                     class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2 rounded-xl text-xs shadow transition">
               + Co-Worker சேர் / புதுப்பி
             </button>
@@ -227,6 +260,21 @@
               <tr><td colspan="4" class="p-4 text-center text-slate-400">Co-workers ஏற்றப்படுகிறார்கள்...</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <!-- Activity Log (Owner Only) -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>🧾</span> Co-Worker செயல்பாட்டுப் பதிவு (Activity Log)
+            </h3>
+            <button type="button" onclick="clearAdminActivityLog()" class="text-[11px] font-bold text-rose-600 hover:underline">
+              பதிவை அழி
+            </button>
+          </div>
+          <div id="adminActivityLogList" class="max-h-40 overflow-y-auto space-y-1.5 text-[11px] text-slate-600">
+            <div class="text-slate-400">செயல்பாடுகள் எதுவும் பதிவாகவில்லை.</div>
+          </div>
         </div>
       </section>
 
@@ -1188,14 +1236,19 @@
     const DEFAULT_OWNER_PASS = "RAMESH@123";
     const OWNER_PASS_STORAGE_KEY = "kn_owner_password_v1";
     const COWORKERS_STORAGE_KEY = "kn_coworkers_v1";
+    const ACTIVITY_LOG_STORAGE_KEY = "kn_admin_activity_log_v1";
     const SESSION_ROLE_KEY = "kalamnesan_admin_role";
     const SESSION_USER_KEY = "kalamnesan_admin_user";
 
     let currentSessionRole = null;
+    let editingCoWorkerId = null;
     let currentSessionPermissions = {
       can_upload: false,
       can_edit: false,
+      can_view_exams: false,
+      can_share_backup: false,
       can_manage_students: false,
+      can_delete_students: false,
       can_view_results: false,
       can_delete: false
     };
@@ -1213,6 +1266,82 @@
     let activeAdminDemoOnly = false;
     let activeAdminSection = "results";
 
+    function hasPerm(permKey) {
+      if (currentSessionRole === "OWNER") return true;
+      const p = currentSessionPermissions || {};
+      if (permKey === "can_view_exams") {
+        // Backward compatibility for existing saved co-workers
+        return p.can_view_exams !== undefined ? !!p.can_view_exams : (!!p.can_edit || !!p.can_upload || !!p.can_delete);
+      }
+      if (permKey === "can_share_backup") {
+        return p.can_share_backup !== undefined ? !!p.can_share_backup : (!!p.can_edit || !!p.can_upload);
+      }
+      if (permKey === "can_delete_students") {
+        return !!p.can_delete_students;
+      }
+      return !!p[permKey];
+    }
+
+    function logAdminActivity(action, detail = "") {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ACTIVITY_LOG_STORAGE_KEY) || "[]");
+        const list = Array.isArray(raw) ? raw : [];
+        const actor = sessionStorage.getItem(SESSION_USER_KEY) || (currentSessionRole === "OWNER" ? "Owner (M. Ramesh)" : "Co-Worker");
+        list.unshift({
+          ts: new Date().toISOString(),
+          actor,
+          role: currentSessionRole || "UNKNOWN",
+          action,
+          detail
+        });
+        localStorage.setItem(ACTIVITY_LOG_STORAGE_KEY, JSON.stringify(list.slice(0, 60)));
+        if (currentSessionRole === "OWNER") renderAdminActivityLog();
+      } catch (_) {}
+    }
+
+    function renderAdminActivityLog() {
+      const box = document.getElementById("adminActivityLogList");
+      if (!box) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(ACTIVITY_LOG_STORAGE_KEY) || "[]");
+        if (!Array.isArray(list) || list.length === 0) {
+          box.innerHTML = '<div class="text-slate-400">செயல்பாடுகள் எதுவும் பதிவாகவில்லை.</div>';
+          return;
+        }
+        box.innerHTML = list.slice(0, 25).map(item => {
+          const dt = item.ts ? new Date(item.ts).toLocaleString("ta-IN") : "-";
+          const badgeCls = item.role === "OWNER" ? "bg-amber-100 text-amber-900" : "bg-sky-100 text-sky-900";
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-start justify-between gap-2 flex-wrap">
+              <div>
+                <span class="px-1.5 py-0.5 rounded font-bold text-[10px] ${badgeCls}">${escapeHtmlAdmin(item.actor)}</span>
+                <span class="font-bold text-slate-800 ml-1">${escapeHtmlAdmin(item.action)}</span>
+                ${item.detail ? `<span class="text-slate-500"> — ${escapeHtmlAdmin(item.detail)}</span>` : ""}
+              </div>
+              <span class="text-[10px] text-slate-400 shrink-0">${escapeHtmlAdmin(dt)}</span>
+            </div>
+          `;
+        }).join("");
+      } catch (_) {
+        box.innerHTML = '<div class="text-slate-400">செயல்பாடுகள் எதுவும் பதிவாகவில்லை.</div>';
+      }
+    }
+
+    function clearAdminActivityLog() {
+      if (currentSessionRole !== "OWNER") return;
+      if (!confirm("செயல்பாட்டுப் பதிவை (Activity Log) அழிக்கவா?")) return;
+      localStorage.removeItem(ACTIVITY_LOG_STORAGE_KEY);
+      renderAdminActivityLog();
+    }
+
+    function escapeHtmlAdmin(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function csvSafeCell(val) {
       const s = String(val ?? "");
       const guarded = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
@@ -1220,6 +1349,9 @@
     }
 
     function openShareExamModal(examId) {
+      if (!hasPerm("can_share_backup")) {
+        return alert("❌ உங்களுக்குத் தேர்வு Share செய்யும் அனுமதி இல்லை!");
+      }
       const exam = allLoadedExams.find(e => String(e.id) === String(examId));
       if (!exam) return alert("தேர்வு விவரங்கள் கிடைக்கவில்லை!");
 
@@ -1304,12 +1436,27 @@
       return cleanTitle;
     }
 
+    function isSectionAllowedForCurrentRole(secKey) {
+      if (currentSessionRole === "OWNER") return true;
+      if (secKey === "coworkers") return false;
+      if (secKey === "results") return hasPerm("can_view_results");
+      if (secKey === "exams") return hasPerm("can_view_exams");
+      if (secKey === "upload") return hasPerm("can_upload");
+      if (secKey === "students") return hasPerm("can_manage_students");
+      return false;
+    }
+
     function switchAdminSection(secKey) {
+      if (secKey !== "ALL" && !isSectionAllowedForCurrentRole(secKey)) {
+        const firstAllowed = ["results", "exams", "upload", "students"].find(k => isSectionAllowedForCurrentRole(k));
+        secKey = firstAllowed || "ALL";
+      }
+
       activeAdminSection = secKey;
       const sections = document.querySelectorAll("[data-admin-section]");
       sections.forEach((sec) => {
         const tag = sec.getAttribute("data-admin-section");
-        if (tag === "coworkers" && currentSessionRole !== "OWNER") {
+        if (!isSectionAllowedForCurrentRole(tag)) {
           sec.style.display = "none";
           return;
         }
@@ -1320,6 +1467,9 @@
       tabKeys.forEach((k) => {
         const btn = document.getElementById(`adminTab_${k}`);
         if (!btn) return;
+        const allowed = isSectionAllowedForCurrentRole(k);
+        btn.style.display = allowed ? "block" : "none";
+        if (!allowed) return;
         if (k === secKey) {
           btn.className = "p-3 rounded-2xl border-2 text-left transition bg-indigo-600 text-white border-indigo-600 shadow-sm";
         } else {
@@ -1416,13 +1566,12 @@
 
     function applyRolePermissionsToUI() {
       const isOwner = currentSessionRole === "OWNER";
-      const canUpload = isOwner || !!currentSessionPermissions.can_upload;
-      const canManageStudents = isOwner || !!currentSessionPermissions.can_manage_students;
+      const canUpload = hasPerm("can_upload");
+      const canManageStudents = hasPerm("can_manage_students");
 
       const badge = document.getElementById("roleBadge");
       const userLabel = document.getElementById("activeAdminUserLabel");
       const ownerPassBtn = document.getElementById("ownerChangePassBtn");
-      const coWorkerTabBtn = document.getElementById("adminTab_coworkers");
       const studentFormBox = document.getElementById("studentAdmissionFormBox");
 
       if (badge) {
@@ -1436,9 +1585,6 @@
       }
       if (ownerPassBtn) {
         ownerPassBtn.style.display = isOwner ? "inline-flex" : "none";
-      }
-      if (coWorkerTabBtn) {
-        coWorkerTabBtn.style.display = isOwner ? "block" : "none";
       }
 
       const uploadForm = document.getElementById("uploadForm");
@@ -1470,7 +1616,14 @@
         currentSessionRole = sessionStorage.getItem(SESSION_ROLE_KEY) || "OWNER";
         if (currentSessionRole === "OWNER") {
           currentSessionPermissions = {
-            can_upload: true, can_edit: true, can_manage_students: true, can_view_results: true, can_delete: true
+            can_upload: true,
+            can_edit: true,
+            can_view_exams: true,
+            can_share_backup: true,
+            can_manage_students: true,
+            can_delete_students: true,
+            can_view_results: true,
+            can_delete: true
           };
         } else {
           try {
@@ -1488,6 +1641,7 @@
     }
 
     function verifyAdminAccess() {
+      const loginName = (document.getElementById("adminLoginNameInput")?.value || "").trim().toLowerCase();
       const pass = document.getElementById("adminPasswordInput").value.trim();
       const err = document.getElementById("authErrorMsg");
       const ownerPass = getOwnerPassword();
@@ -1495,7 +1649,14 @@
       if (pass === ownerPass) {
         currentSessionRole = "OWNER";
         currentSessionPermissions = {
-          can_upload: true, can_edit: true, can_manage_students: true, can_view_results: true, can_delete: true
+          can_upload: true,
+          can_edit: true,
+          can_view_exams: true,
+          can_share_backup: true,
+          can_manage_students: true,
+          can_delete_students: true,
+          can_view_results: true,
+          can_delete: true
         };
         sessionStorage.setItem("kalamnesan_admin_authenticated", "true");
         sessionStorage.setItem(SESSION_ROLE_KEY, "OWNER");
@@ -1506,10 +1667,17 @@
         document.getElementById("adminProtectedContent").style.display = "block";
         applyRolePermissionsToUI();
         initAdminDashboard();
+        logAdminActivity("Login", "Owner signed in");
         return;
       }
 
-      const matchedWorker = getCoWorkers().find(w => w.active !== false && w.password === pass);
+      const matchedWorker = getCoWorkers().find(w => {
+        if (w.active === false) return false;
+        if (w.password !== pass) return false;
+        if (loginName && String(w.name || "").trim().toLowerCase() !== loginName) return false;
+        return true;
+      });
+
       if (matchedWorker) {
         currentSessionRole = "COWORKER";
         currentSessionPermissions = matchedWorker.permissions || {};
@@ -1523,6 +1691,7 @@
         document.getElementById("adminProtectedContent").style.display = "block";
         applyRolePermissionsToUI();
         initAdminDashboard();
+        logAdminActivity("Login", "Co-Worker signed in");
         return;
       }
 
@@ -1564,8 +1733,84 @@
       }
 
       setOwnerPassword(next);
+      logAdminActivity("Password Changed", "Owner password updated");
       alert("✅ Owner கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!");
       closeChangePasswordModal();
+    }
+
+    function applyCoWorkerPreset(preset) {
+      const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = !!val;
+      };
+      if (preset === "DATA_ENTRY") {
+        set("permUpload", true);
+        set("permEdit", true);
+        set("permExamsView", true);
+        set("permShare", true);
+        set("permStudents", false);
+        set("permResults", false);
+        set("permDelete", false);
+        set("permDeleteStudents", false);
+      } else if (preset === "RESULTS_ONLY") {
+        set("permUpload", false);
+        set("permEdit", false);
+        set("permExamsView", true);
+        set("permShare", false);
+        set("permStudents", false);
+        set("permResults", true);
+        set("permDelete", false);
+        set("permDeleteStudents", false);
+      } else if (preset === "FULL_NO_DELETE") {
+        set("permUpload", true);
+        set("permEdit", true);
+        set("permExamsView", true);
+        set("permShare", true);
+        set("permStudents", true);
+        set("permResults", true);
+        set("permDelete", false);
+        set("permDeleteStudents", false);
+      } else if (preset === "CLEAR") {
+        set("permUpload", false);
+        set("permEdit", false);
+        set("permExamsView", false);
+        set("permShare", false);
+        set("permStudents", false);
+        set("permResults", false);
+        set("permDelete", false);
+        set("permDeleteStudents", false);
+      }
+    }
+
+    function editCoWorker(id) {
+      if (currentSessionRole !== "OWNER") return;
+      const w = getCoWorkers().find(item => item.id === id);
+      if (!w) return;
+      editingCoWorkerId = w.id;
+      document.getElementById("coWorkerName").value = w.name || "";
+      document.getElementById("coWorkerPass").value = w.password || "";
+      const p = w.permissions || {};
+      document.getElementById("permUpload").checked = !!p.can_upload;
+      document.getElementById("permEdit").checked = !!p.can_edit;
+      document.getElementById("permExamsView").checked = p.can_view_exams !== undefined ? !!p.can_view_exams : true;
+      document.getElementById("permShare").checked = p.can_share_backup !== undefined ? !!p.can_share_backup : true;
+      document.getElementById("permStudents").checked = !!p.can_manage_students;
+      document.getElementById("permResults").checked = !!p.can_view_results;
+      document.getElementById("permDelete").checked = !!p.can_delete;
+      document.getElementById("permDeleteStudents").checked = !!p.can_delete_students;
+
+      document.getElementById("saveCoWorkerBtn").innerText = "💾 Co-Worker புதுப்பி";
+      document.getElementById("cancelEditCoWorkerBtn").style.display = "inline-flex";
+      document.getElementById("coWorkerName").focus();
+    }
+
+    function resetCoWorkerForm() {
+      editingCoWorkerId = null;
+      document.getElementById("coWorkerName").value = "";
+      document.getElementById("coWorkerPass").value = "";
+      applyCoWorkerPreset("DATA_ENTRY");
+      document.getElementById("saveCoWorkerBtn").innerText = "+ Co-Worker சேர் / புதுப்பி";
+      document.getElementById("cancelEditCoWorkerBtn").style.display = "none";
     }
 
     function addOrUpdateCoWorker() {
@@ -1579,20 +1824,33 @@
       const perms = {
         can_upload: !!document.getElementById("permUpload").checked,
         can_edit: !!document.getElementById("permEdit").checked,
+        can_view_exams: !!document.getElementById("permExamsView").checked,
+        can_share_backup: !!document.getElementById("permShare").checked,
         can_manage_students: !!document.getElementById("permStudents").checked,
         can_view_results: !!document.getElementById("permResults").checked,
-        can_delete: !!document.getElementById("permDelete").checked
+        can_delete: !!document.getElementById("permDelete").checked,
+        can_delete_students: !!document.getElementById("permDeleteStudents").checked
       };
 
       const list = getCoWorkers();
-      const idx = list.findIndex(w => w.name.toLowerCase() === name.toLowerCase());
-      const item = { id: idx >= 0 ? list[idx].id : String(Date.now()), name, password: pass, active: true, permissions: perms };
+      const idx = editingCoWorkerId
+        ? list.findIndex(w => w.id === editingCoWorkerId)
+        : list.findIndex(w => w.name.toLowerCase() === name.toLowerCase());
+
+      const item = {
+        id: idx >= 0 ? list[idx].id : String(Date.now()),
+        name,
+        password: pass,
+        active: idx >= 0 ? list[idx].active !== false : true,
+        permissions: perms
+      };
+
       if (idx >= 0) list[idx] = item; else list.push(item);
 
       saveCoWorkers(list);
-      document.getElementById("coWorkerName").value = "";
-      document.getElementById("coWorkerPass").value = "";
+      resetCoWorkerForm();
       renderCoWorkersTable();
+      logAdminActivity("Co-Worker Updated", name);
       alert(`✅ "${name}" Co-Worker அனுமதிகள் சேமிக்கப்பட்டன!`);
     }
 
@@ -1610,21 +1868,27 @@
         const badges = [
           p.can_upload ? "Upload" : null,
           p.can_edit ? "Edit" : null,
+          (p.can_view_exams !== false) ? "Exams" : null,
+          (p.can_share_backup !== false) ? "Share" : null,
           p.can_manage_students ? "Students" : null,
           p.can_view_results ? "Results" : null,
-          p.can_delete ? "Delete" : null
+          p.can_delete ? "Del Exam" : null,
+          p.can_delete_students ? "Del Student" : null
         ].filter(Boolean).join(" • ") || "None";
 
         return `
           <tr>
-            <td class="p-3 font-bold text-slate-900">${w.name} <span class="text-[11px] text-slate-400 font-normal">(Pass: ••••)</span></td>
+            <td class="p-3 font-bold text-slate-900">${escapeHtmlAdmin(w.name)} <span class="text-[11px] text-slate-400 font-normal">(Pass: ••••)</span></td>
             <td class="p-3 text-indigo-800 font-semibold">${badges}</td>
             <td class="p-3">
               <span class="px-2 py-0.5 rounded font-bold ${w.active !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
                 ${w.active !== false ? "Active" : "Disabled"}
               </span>
             </td>
-            <td class="p-3 text-right space-x-2">
+            <td class="p-3 text-right space-x-2 whitespace-nowrap">
+              <button type="button" onclick="editCoWorker('${w.id}')" class="text-indigo-700 font-bold hover:underline">
+                திருத்து
+              </button>
               <button type="button" onclick="toggleCoWorkerActive('${w.id}')" class="text-amber-700 font-bold hover:underline">
                 ${w.active !== false ? "Disable" : "Enable"}
               </button>
@@ -1642,13 +1906,16 @@
       const list = getCoWorkers().map(w => w.id === id ? { ...w, active: w.active === false } : w);
       saveCoWorkers(list);
       renderCoWorkersTable();
+      logAdminActivity("Co-Worker Status Toggled", id);
     }
 
     function deleteCoWorker(id) {
       if (currentSessionRole !== "OWNER") return;
+      if (!confirm("இந்த Co-Worker கணக்கை நீக்கவா?")) return;
       const list = getCoWorkers().filter(w => w.id !== id);
       saveCoWorkers(list);
       renderCoWorkersTable();
+      logAdminActivity("Co-Worker Removed", id);
     }
 
     function adminLogout() {
@@ -1938,6 +2205,7 @@
       updateUploadJsonCount();
       if (currentSessionRole === "OWNER") {
         renderCoWorkersTable();
+        renderAdminActivityLog();
       }
       await loadExamsList();
       await loadPaidStudents();
@@ -2009,7 +2277,7 @@
 
     async function handleExamUpload(e) {
       e.preventDefault();
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_upload) {
+      if (!hasPerm("can_upload")) {
         return alert("❌ உங்களுக்குத் தேர்வு பதிவேற்றும் அனுமதி இல்லை!");
       }
 
@@ -2072,6 +2340,7 @@
       if (error) {
         alert("பதிவேற்றுவதில் பிழை: " + error.message);
       } else {
+        logAdminActivity("Exam Uploaded", safeTitle);
         alert(`தேர்வு வெற்றிகரமாக வெளியிடப்பட்டது!\nதலைப்பு: ${safeTitle}`);
         document.getElementById("uploadForm").reset();
         updateSubCategoryOptions();
@@ -2081,7 +2350,7 @@
         if (hintEl) hintEl.classList.add("hidden");
         await loadExamsList();
         const createdId = insertedRows && insertedRows[0] && insertedRows[0].id;
-        if (createdId && confirm("மாணவர்களுக்கு இப்போதே Share Link திறக்கவா?")) {
+        if (createdId && hasPerm("can_share_backup") && confirm("மாணவர்களுக்கு இப்போதே Share Link திறக்கவா?")) {
           openShareExamModal(createdId);
         }
       }
@@ -2272,6 +2541,12 @@
     }
 
     function filterAdminExamsList() {
+      if (!hasPerm("can_view_exams")) {
+        const tbody = document.getElementById("examsTable");
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400 font-semibold">இந்தப் பிரிவைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.</td></tr>';
+        return;
+      }
+
       const query = (document.getElementById("adminExamSearchInput")?.value || "").toLowerCase().trim();
 
       const filtered = allLoadedExams.filter(exam => {
@@ -2317,6 +2592,10 @@
         return;
       }
 
+      const canEdit = hasPerm("can_edit");
+      const canDelete = hasPerm("can_delete");
+      const canShare = hasPerm("can_share_backup");
+
       tbody.innerHTML = list.map(exam => {
         let qCount = 0;
         try {
@@ -2329,8 +2608,6 @@
 
         const subInfo = SUB_CATEGORY_LABELS[rawSub] || { label: `📁 ${rawSub}`, bg: "bg-slate-100 text-slate-700 border-slate-200" };
         const isEnglish = String(exam.medium || "").toUpperCase() === "ENGLISH";
-        const canEdit = currentSessionRole === "OWNER" || !!currentSessionPermissions.can_edit;
-        const canDelete = currentSessionRole === "OWNER" || !!currentSessionPermissions.can_delete;
         const mismatchText = getExamMetaMismatchWarning(exam);
 
         return `
@@ -2358,14 +2635,12 @@
             </td>
             <td class="p-3 font-semibold text-slate-600">${qCount} வினாக்கள்</td>
             <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-              <button onclick="openShareExamModal('${exam.id}')" class="text-sky-800 hover:text-sky-950 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg font-bold text-xs transition border border-sky-200">📤 Share</button>
+              ${canShare ? `<button onclick="openShareExamModal('${exam.id}')" class="text-sky-800 hover:text-sky-950 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg font-bold text-xs transition border border-sky-200">📤 Share</button>` : ''}
               ${canEdit ? `<button onclick="openEditExamModal('${exam.id}')" class="text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg font-bold text-xs transition border border-amber-200">✏️ திருத்து</button>` : ''}
               <button onclick="previewExamQuestions('${exam.id}')" class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg font-bold text-xs transition">
                 👁️ பார்
               </button>
-              <button onclick="backupExamQuestionsJson('${exam.id}')" class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg font-bold text-xs transition">
-                💾 பேக்கப்
-              </button>
+              ${canShare ? `<button onclick="backupExamQuestionsJson('${exam.id}')" class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg font-bold text-xs transition">💾 பேக்கப்</button>` : ''}
               ${canDelete ? `<button onclick="deleteExam('${exam.id}')" class="text-rose-600 hover:underline font-bold text-xs px-1">நீக்கு</button>` : ''}
             </td>
           </tr>
@@ -2374,7 +2649,7 @@
     }
 
     function openEditExamModal(examId) {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_edit) {
+      if (!hasPerm("can_edit")) {
         return alert("❌ உங்களுக்குத் தேர்வு திருத்தும் அனுமதி இல்லை!");
       }
       const exam = allLoadedExams.find(e => e.id === examId);
@@ -2429,7 +2704,7 @@
 
     async function handleSaveExamEdit(e) {
       e.preventDefault();
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_edit) {
+      if (!hasPerm("can_edit")) {
         return alert("❌ உங்களுக்குத் தேர்வு திருத்தும் அனுமதி இல்லை!");
       }
 
@@ -2487,6 +2762,7 @@
       if (error) {
         alert("திருத்துவதில் பிழை: " + error.message);
       } else {
+        logAdminActivity("Exam Edited", newTitle);
         alert("✅ தேர்வு விவரங்கள் மற்றும் JSON வினாக்கள் வெற்றிகரமாக மாற்றப்பட்டன!");
         closeEditExamModal();
         await loadExamsList();
@@ -2499,7 +2775,7 @@
     }
 
     async function toggleStudentHoldStatus(id) {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_manage_students")) {
         return alert("❌ உங்களுக்கு மாணவர் நிலையை மாற்றும் அதிகாரம் இல்லை!");
       }
       const student = allPaidStudents.find(s => String(s.id) === String(id));
@@ -2519,12 +2795,13 @@
       if (error) {
         alert("நிலை மாற்றுவதில் பிழை: " + error.message);
       } else {
+        logAdminActivity("Student Hold Toggled", student.student_name || id);
         await loadPaidStudents();
       }
     }
 
     async function addPaidStudent() {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_manage_students")) {
         return alert("❌ உங்களுக்கு மாணவர் அனுமதி வழங்கும் அதிகாரம் இல்லை!");
       }
 
@@ -2554,6 +2831,7 @@
       if (error) {
         alert("சேர்ப்பதில் பிழை: " + error.message);
       } else {
+        logAdminActivity("Student Added", `${name} (${formattedTarget})`);
         alert(`✅ "${name}" வெற்றிகரமாக அனுமதிக்கப்பட்டார்!\nபிரிவு: ${formattedTarget} | ${medium === "TAMIL" ? "தமிழ் வழி" : medium === "ENGLISH" ? "English Medium" : "இரு மொழியும்"} | Max Devices: ${maxDevices}`);
         document.getElementById("newStudentName").value = "";
         document.getElementById("newStudentPhone").value = "";
@@ -2564,7 +2842,7 @@
     }
 
     function openBulkStudentsModal() {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_manage_students")) {
         return alert("❌ உங்களுக்கு மாணவர் அனுமதி வழங்கும் அதிகாரம் இல்லை!");
       }
       const grade = document.getElementById("newStudentGrade")?.value || "12";
@@ -2586,7 +2864,7 @@
 
     async function handleBulkStudentsAdd(e) {
       e.preventDefault();
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_manage_students")) {
         return alert("❌ உங்களுக்கு மாணவர் அனுமதி வழங்கும் அதிகாரம் இல்லை!");
       }
 
@@ -2642,6 +2920,7 @@
       if (error) {
         alert("Bulk சேர்ப்பில் பிழை: " + error.message);
       } else {
+        logAdminActivity("Bulk Students Added", `${records.length} students`);
         alert(`✅ ${records.length} மாணவர்கள் வெற்றிகரமாகச் சேர்க்கப்பட்டனர்!${skipped > 0 ? `\n(${skipped} வரிகள் விடுபட்டன)` : ""}`);
         closeBulkStudentsModal();
         await loadPaidStudents();
@@ -2676,7 +2955,7 @@
     }
 
     function openNextYearUpgradeModal() {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_manage_students")) {
         return alert("❌ உங்களுக்கு மாணவர் வகுப்பு மாற்றும் அதிகாரம் இல்லை!");
       }
       const fromEl = document.getElementById("upgradeFromGrade");
@@ -2697,7 +2976,7 @@
 
     async function handleNextYearUpgrade(e) {
       e.preventDefault();
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_manage_students")) {
         return alert("❌ உங்களுக்கு மாணவர் வகுப்பு மாற்றும் அதிகாரம் இல்லை!");
       }
 
@@ -2765,13 +3044,14 @@
       btn.disabled = false;
       btn.innerText = "🚀 Next Year-க்கு Upgrade செய்";
 
+      logAdminActivity("Next Year Upgrade", `${successCount} students (${fromGrade} -> ${toGrade})`);
       alert(`✅ Next Year Upgrade முடிந்தது!\nவெற்றிகரமாக மாறியவர்கள்: ${successCount}${failCount > 0 ? `\nபிழை ஏற்பட்டவை: ${failCount}` : ""}`);
       closeNextYearUpgradeModal();
       await loadPaidStudents();
     }
 
     function openEditStudentModal(id) {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_manage_students")) {
         return alert("❌ உங்களுக்கு மாணவர் விவரங்களைத் திருத்தும் அதிகாரம் இல்லை!");
       }
       const student = allPaidStudents.find(s => String(s.id) === String(id));
@@ -2814,7 +3094,7 @@
 
     async function handleSaveStudentEdit(e) {
       e.preventDefault();
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_manage_students")) {
         return alert("❌ உங்களுக்கு மாணவர் விவரங்களைத் திருத்தும் அதிகாரம் இல்லை!");
       }
 
@@ -2870,6 +3150,7 @@
       if (error) {
         alert("மாணவர் விவரம் மாற்றுவதில் பிழை: " + error.message);
       } else {
+        logAdminActivity("Student Edited", name);
         alert(`✅ "${name}" விவரங்கள் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டன!\nMax Devices: ${maxDevices}${resetDevices ? " • பழைய டிவைஸ்கள் Reset செய்யப்பட்டன" : ""}`);
         closeEditStudentModal();
         await loadPaidStudents();
@@ -2877,7 +3158,7 @@
     }
 
     async function updateStudentMedium(id, currentMed) {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_manage_students")) {
         return alert("❌ உங்களுக்கு மாணவர் விவரங்களை மாற்றும் அதிகாரம் இல்லை!");
       }
       const order = ["TAMIL", "ENGLISH", "ALL"];
@@ -2892,12 +3173,19 @@
       if (error) {
         alert("Medium மாற்றுவதில் பிழை: " + error.message);
       } else {
+        logAdminActivity("Student Medium Changed", `${id} -> ${nextMed}`);
         await loadPaidStudents();
       }
     }
 
     async function loadPaidStudents() {
       const tbody = document.getElementById("paidStudentsTable");
+      if (!hasPerm("can_manage_students")) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400 font-semibold">மாணவர் பட்டியலைப் பார்க்க அனுமதி இல்லை.</td></tr>';
+        document.getElementById("studentCountBadge").innerText = "0 மாணவர்கள்";
+        return;
+      }
+
       const { data, error } = await supabaseClient.from("paid_students").select("*").order("created_at", { ascending: false });
 
       if (error || !data || data.length === 0) {
@@ -2956,7 +3244,8 @@
         return;
       }
 
-      const canManageStudents = currentSessionRole === "OWNER" || !!currentSessionPermissions.can_manage_students;
+      const canManageStudents = hasPerm("can_manage_students");
+      const canDeleteStudents = hasPerm("can_delete_students");
 
       tbody.innerHTML = list.map(s => {
         const cTarget = s.target_exam || "ALL";
@@ -3003,7 +3292,8 @@
               ${canManageStudents ? `<button type="button" onclick="openEditStudentModal('${s.id}')" class="text-amber-800 hover:underline font-bold text-xs">✏️ திருத்து</button>` : ''}
               ${canManageStudents ? `<button type="button" onclick="toggleStudentHoldStatus('${s.id}')" class="text-slate-700 hover:underline font-bold text-xs">${onHold ? '▶ Active' : '⏸ Hold'}</button>` : ''}
               ${canManageStudents ? `<button type="button" onclick="updateStudentMedium('${s.id}', '${medUpper}')" class="text-indigo-700 hover:underline font-bold text-xs">🌐 Medium</button>` : ''}
-              ${canManageStudents ? `<button type="button" onclick="removePaidStudent('${s.id}', '${s.student_name}')" class="text-rose-600 hover:underline font-bold text-xs">நீக்கு</button>` : '<span class="text-slate-400 text-[11px]">View only</span>'}
+              ${canDeleteStudents ? `<button type="button" onclick="removePaidStudent('${s.id}', '${escapeHtmlAdmin(s.student_name)}')" class="text-rose-600 hover:underline font-bold text-xs">நீக்கு</button>` : ''}
+              ${!canManageStudents && !canDeleteStudents ? '<span class="text-slate-400 text-[11px]">View only</span>' : ''}
             </td>
           </tr>
         `;
@@ -3011,11 +3301,12 @@
     }
 
     async function removePaidStudent(id, name) {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_manage_students) {
+      if (!hasPerm("can_delete_students")) {
         return alert("❌ உங்களுக்கு மாணவர் அனுமதி நீக்கும் அதிகாரம் இல்லை!");
       }
       if (confirm(`"${name}" அவர்களின் தேர்வு அனுமதியை ரத்து செய்யவா?`)) {
         await supabaseClient.from("paid_students").delete().eq("id", id);
+        logAdminActivity("Student Removed", name);
         await loadPaidStudents();
       }
     }
@@ -3111,16 +3402,22 @@
     }
 
     async function deleteExam(id) {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_delete) {
+      if (!hasPerm("can_delete")) {
         return alert("❌ உங்களுக்குத் தேர்வு நீக்கும் அனுமதி இல்லை!");
       }
-      if (confirm("இந்தத் தேர்வை முற்றிலும் நீக்கவா?")) {
+      const exam = allLoadedExams.find(e => String(e.id) === String(id));
+      const label = exam ? (exam.exam_title || exam.title || id) : id;
+      if (confirm(`"${label}" தேர்வை முற்றிலும் நீக்கவா?`)) {
         await supabaseClient.from("exams").delete().eq("id", id);
+        logAdminActivity("Exam Deleted", label);
         await loadExamsList();
       }
     }
 
     function backupExamQuestionsJson(examId) {
+      if (!hasPerm("can_share_backup")) {
+        return alert("❌ உங்களுக்கு பேக்கப் டவுன்லோட் செய்யும் அனுமதி இல்லை!");
+      }
       const exam = allLoadedExams.find(e => e.id === examId);
       if (!exam) return alert("தேர்வு விவரங்கள் கிடைக்கவில்லை!");
 
@@ -3183,7 +3480,7 @@
       const tbody = document.getElementById("resultsTable");
       const badge = document.getElementById("resultsCountBadge");
 
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_view_results) {
+      if (!hasPerm("can_view_results")) {
         if (badge) badge.innerText = "0 முடிவுகள்";
         tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">முடிவுகளைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.</td></tr>';
         filteredResultsView = [];
@@ -3274,7 +3571,7 @@
     }
 
     async function downloadSubmissionsCSV() {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_view_results) return alert("❌ முடிவுகளை டவுன்லோட் செய்ய அனுமதி இல்லை!");
+      if (!hasPerm("can_view_results")) return alert("❌ முடிவுகளை டவுன்லோட் செய்ய அனுமதி இல்லை!");
       const rowsToExport = (filteredResultsView && filteredResultsView.length > 0) ? filteredResultsView : cachedResults;
       if (!rowsToExport || rowsToExport.length === 0) return alert("டவுன்லோட் செய்ய முடிவுகள் இல்லை!");
 
@@ -3303,7 +3600,7 @@
     }
 
     function downloadFilteredResultsCSV() {
-      if (currentSessionRole !== "OWNER" && !currentSessionPermissions.can_view_results) return alert("❌ முடிவுகளை டவுன்லோட் செய்ய அனுமதி இல்லை!");
+      if (!hasPerm("can_view_results")) return alert("❌ முடிவுகளை டவுன்லோட் செய்ய அனுமதி இல்லை!");
       const selectedExamId = document.getElementById("resultExamFilter").value;
       const select = document.getElementById("resultExamFilter");
       const selectedExamName = select.options[select.selectedIndex].text;
