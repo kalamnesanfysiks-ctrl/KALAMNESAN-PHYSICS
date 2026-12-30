@@ -34,13 +34,13 @@
       </div>
       <div>
         <h3 class="text-lg font-bold text-white">ஆசிரியர் அங்கீகாரம்</h3>
-        <p class="text-xs text-slate-400 mt-1">Owner அல்லது Co-Worker கடவுச்சொல்லை உள்ளிடவும்</p>
+        <p class="text-xs text-slate-400 mt-1">Owner அல்லது Co-Worker Login ID &amp; கடவுச்சொல்லை உள்ளிடவும்</p>
       </div>
 
       <div class="space-y-3 pt-2 text-left">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">பெயர் (Co-Worker என்றால் மட்டும் - Optional)</label>
-          <input type="text" id="adminLoginNameInput" placeholder="உங்கள் பெயர் (அல்லது காலியாக விடவும்)"
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Login ID / பெயர் (Co-Worker என்றால் - Optional)</label>
+          <input type="text" id="adminLoginNameInput" placeholder="எ.கா: ramesh_staff (அல்லது காலியாக விடவும்)"
                  class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white outline-none focus:border-amber-400">
         </div>
         <div>
@@ -48,14 +48,14 @@
           <input type="password" id="adminPasswordInput" placeholder="••••••••"
                  class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white outline-none focus:border-amber-400 tracking-wider">
         </div>
-        <p id="authErrorMsg" class="text-rose-400 text-xs font-semibold hidden">❌ கடவுச்சொல் தவறானது அல்லது கணக்கு முடக்கப்பட்டுள்ளது! அணுகல் மறுக்கப்பட்டது.</p>
+        <p id="authErrorMsg" class="text-rose-400 text-xs font-semibold hidden">❌ Login ID அல்லது கடவுச்சொல் தவறானது / கணக்கு முடக்கப்பட்டுள்ளது!</p>
       </div>
 
       <div class="pt-2 flex gap-2">
         <a href="index.html" class="w-1/3 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-center font-bold text-xs rounded-xl transition flex items-center justify-center">
           வெளியேறு
         </a>
-        <button type="button" onclick="verifyAdminAccess()" class="w-2/3 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition shadow">
+        <button type="button" id="unlockAdminBtn" onclick="verifyAdminAccess()" class="w-2/3 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition shadow">
           உள்நுழை (Unlock) ➔
         </button>
       </div>
@@ -161,20 +161,25 @@
         </div>
       </section>
 
-      <!-- 0️⃣ OWNER ONLY: Co-Worker & Permission Management (Level 1 Enhanced) -->
+      <!-- 0️⃣ OWNER ONLY: Co-Worker & Permission Management (Supabase Synced + SHA-256) -->
       <section id="ownerCoWorkerSection" data-admin-section="coworkers" style="display: none;" class="bg-white p-6 md:p-8 rounded-3xl border-2 border-amber-300 shadow-sm space-y-5">
         <div class="border-b border-slate-100 pb-3 flex items-center justify-between flex-wrap gap-2">
           <div>
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
               <span>🛡️</span> Co-Worker &amp; Permission Management (Owner Only)
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">ஒவ்வொரு Co-Worker-க்கும் எந்த அம்சம் தெரியணும், எது வேண்டாம் என்பதை நீங்களே தீர்மானிக்கலாம்</p>
+            <p class="text-xs text-slate-500 mt-0.5">Supabase Cloud Sync மூலம் எந்த டிவைஸிலும் Co-Worker தனி Login ID + Password வழியாக உள்நுழையலாம்</p>
           </div>
-          <span class="text-xs bg-amber-100 text-amber-950 font-extrabold px-3 py-1 rounded-full">👑 Owner Controls</span>
+          <span class="text-xs bg-amber-100 text-amber-950 font-extrabold px-3 py-1 rounded-full">👑 Owner Controls • Cloud Sync</span>
         </div>
 
         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Unique Login ID (Username) *</label>
+              <input type="text" id="coWorkerLoginId" placeholder="எ.கா: staff_1 (space வேண்டாம்)"
+                     class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:border-indigo-600">
+            </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Co-Worker பெயர் *</label>
               <input type="text" id="coWorkerName" placeholder="எ.கா: உதவி ஆசிரியர் / Data Entry"
@@ -182,7 +187,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Co-Worker கடவுச்சொல் (Password) *</label>
-              <input type="password" id="coWorkerPass" placeholder="குறைந்தது 4 எழுத்துகள்"
+              <input type="password" id="coWorkerPass" placeholder="குறைந்தது 4 எழுத்துகள் (Edit: மாற்ற காலியாக விடலாம்)"
                      class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-indigo-600">
             </div>
           </div>
@@ -250,7 +255,7 @@
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 text-slate-700 font-bold border-b">
               <tr>
-                <th class="p-3">Co-Worker பெயர்</th>
+                <th class="p-3">Co-Worker பெயர் &amp; Login ID</th>
                 <th class="p-3">அனுமதிகள் (Permissions)</th>
                 <th class="p-3">நிலை</th>
                 <th class="p-3 text-right">நடவடிக்கை</th>
@@ -766,7 +771,7 @@
 
         <div class="p-6 space-y-3 text-xs">
           <p class="text-slate-600 leading-relaxed">
-            மாணவர்கள் லிங்க்கைத் திறந்ததும் <strong>பெயர் + Roll Number + பதிவு செய்யப்பட்ட 10-இலக்க மொபைல் எண்</strong> கொடுத்தால் மட்டுமே தேர்வுக்குள் நுழைய முடியும்.
+            மாணவர்கள் லிங்க்கைத் திறந்ததும் <strong>பெயர் + Roll Number + பதிவு செய்யப்பட்ட 10-இலக்க மொபைல் எண்</strong> கொடுத்து எழுத முடியும்.
           </p>
           <textarea id="shareExamMessageBox" rows="5" readonly
                     class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl font-mono text-xs text-slate-800 outline-none"></textarea>
@@ -1242,6 +1247,7 @@
 
     let currentSessionRole = null;
     let editingCoWorkerId = null;
+    let cachedCoWorkersList = [];
     let currentSessionPermissions = {
       can_upload: false,
       can_edit: false,
@@ -1266,11 +1272,19 @@
     let activeAdminDemoOnly = false;
     let activeAdminSection = "results";
 
+    async function hashPasswordSHA256(plainText) {
+      const text = String(plainText || "");
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
     function hasPerm(permKey) {
       if (currentSessionRole === "OWNER") return true;
       const p = currentSessionPermissions || {};
       if (permKey === "can_view_exams") {
-        // Backward compatibility for existing saved co-workers
         return p.can_view_exams !== undefined ? !!p.can_view_exams : (!!p.can_edit || !!p.can_upload || !!p.can_delete);
       }
       if (permKey === "can_share_backup") {
@@ -1551,7 +1565,7 @@
       localStorage.setItem(OWNER_PASS_STORAGE_KEY, newPass);
     }
 
-    function getCoWorkers() {
+    function getLocalCoWorkers() {
       try {
         const raw = JSON.parse(localStorage.getItem(COWORKERS_STORAGE_KEY) || "[]");
         return Array.isArray(raw) ? raw : [];
@@ -1560,8 +1574,26 @@
       }
     }
 
-    function saveCoWorkers(list) {
+    function saveLocalCoWorkers(list) {
       localStorage.setItem(COWORKERS_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    async function fetchCoWorkersFromSupabase() {
+      if (!supabaseClient) return getLocalCoWorkers();
+      try {
+        const { data, error } = await supabaseClient
+          .from("admin_coworkers")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (error) {
+          console.warn("Supabase coworkers fetch fallback:", error.message);
+          return getLocalCoWorkers();
+        }
+        cachedCoWorkersList = Array.isArray(data) ? data : [];
+        return cachedCoWorkersList;
+      } catch (e) {
+        return getLocalCoWorkers();
+      }
     }
 
     function applyRolePermissionsToUI() {
@@ -1640,11 +1672,17 @@
       }
     }
 
-    function verifyAdminAccess() {
-      const loginName = (document.getElementById("adminLoginNameInput")?.value || "").trim().toLowerCase();
+    async function verifyAdminAccess() {
+      const loginInput = (document.getElementById("adminLoginNameInput")?.value || "").trim().toLowerCase();
       const pass = document.getElementById("adminPasswordInput").value.trim();
       const err = document.getElementById("authErrorMsg");
+      const unlockBtn = document.getElementById("unlockAdminBtn");
       const ownerPass = getOwnerPassword();
+
+      if (!pass) {
+        err.classList.remove("hidden");
+        return;
+      }
 
       if (pass === ownerPass) {
         currentSessionRole = "OWNER";
@@ -1671,28 +1709,73 @@
         return;
       }
 
-      const matchedWorker = getCoWorkers().find(w => {
-        if (w.active === false) return false;
-        if (w.password !== pass) return false;
-        if (loginName && String(w.name || "").trim().toLowerCase() !== loginName) return false;
-        return true;
-      });
+      if (unlockBtn) {
+        unlockBtn.disabled = true;
+        unlockBtn.innerText = "சரிபார்க்கப்படுகிறது...";
+      }
 
-      if (matchedWorker) {
-        currentSessionRole = "COWORKER";
-        currentSessionPermissions = matchedWorker.permissions || {};
-        sessionStorage.setItem("kalamnesan_admin_authenticated", "true");
-        sessionStorage.setItem(SESSION_ROLE_KEY, "COWORKER");
-        sessionStorage.setItem(SESSION_USER_KEY, matchedWorker.name || "Co-Worker");
-        sessionStorage.setItem("kn_coworker_perms", JSON.stringify(currentSessionPermissions));
-        localStorage.setItem("kn_admin_teacher_flag", "true");
-        err.classList.add("hidden");
-        document.getElementById("adminAuthOverlay").style.display = "none";
-        document.getElementById("adminProtectedContent").style.display = "block";
-        applyRolePermissionsToUI();
-        initAdminDashboard();
-        logAdminActivity("Login", "Co-Worker signed in");
-        return;
+      try {
+        const passHash = await hashPasswordSHA256(pass);
+
+        // 1. Check Supabase admin_coworkers first (cross-device login)
+        let matchedWorker = null;
+        if (supabaseClient) {
+          const { data: remoteWorkers, error } = await supabaseClient
+            .from("admin_coworkers")
+            .select("*")
+            .eq("active", true);
+
+          if (!error && Array.isArray(remoteWorkers)) {
+            matchedWorker = remoteWorkers.find(w => {
+              if (w.password_hash !== passHash) return false;
+              if (loginInput) {
+                const matchId = String(w.login_id || "").trim().toLowerCase() === loginInput;
+                const matchName = String(w.name || "").trim().toLowerCase() === loginInput;
+                return matchId || matchName;
+              }
+              return true;
+            });
+          }
+        }
+
+        // 2. Fallback to localStorage co-workers (backward compatibility)
+        if (!matchedWorker) {
+          matchedWorker = getLocalCoWorkers().find(w => {
+            if (w.active === false) return false;
+            const passMatch = (w.password_hash && w.password_hash === passHash) || (w.password && w.password === pass);
+            if (!passMatch) return false;
+            if (loginInput) {
+              const matchId = String(w.login_id || "").trim().toLowerCase() === loginInput;
+              const matchName = String(w.name || "").trim().toLowerCase() === loginInput;
+              return matchId || matchName;
+            }
+            return true;
+          });
+        }
+
+        if (matchedWorker) {
+          currentSessionRole = "COWORKER";
+          currentSessionPermissions = matchedWorker.permissions || {};
+          sessionStorage.setItem("kalamnesan_admin_authenticated", "true");
+          sessionStorage.setItem(SESSION_ROLE_KEY, "COWORKER");
+          sessionStorage.setItem(SESSION_USER_KEY, matchedWorker.name || matchedWorker.login_id || "Co-Worker");
+          sessionStorage.setItem("kn_coworker_perms", JSON.stringify(currentSessionPermissions));
+          localStorage.setItem("kn_admin_teacher_flag", "true");
+          err.classList.add("hidden");
+          document.getElementById("adminAuthOverlay").style.display = "none";
+          document.getElementById("adminProtectedContent").style.display = "block";
+          applyRolePermissionsToUI();
+          initAdminDashboard();
+          logAdminActivity("Login", `Co-Worker signed in (${matchedWorker.login_id || matchedWorker.name})`);
+          return;
+        }
+      } catch (e) {
+        console.error("Login verification error:", e);
+      } finally {
+        if (unlockBtn) {
+          unlockBtn.disabled = false;
+          unlockBtn.innerText = "உள்நுழை (Unlock) ➔";
+        }
       }
 
       err.classList.remove("hidden");
@@ -1784,11 +1867,13 @@
 
     function editCoWorker(id) {
       if (currentSessionRole !== "OWNER") return;
-      const w = getCoWorkers().find(item => item.id === id);
+      const w = cachedCoWorkersList.find(item => String(item.id) === String(id))
+             || getLocalCoWorkers().find(item => String(item.id) === String(id));
       if (!w) return;
       editingCoWorkerId = w.id;
+      document.getElementById("coWorkerLoginId").value = w.login_id || "";
       document.getElementById("coWorkerName").value = w.name || "";
-      document.getElementById("coWorkerPass").value = w.password || "";
+      document.getElementById("coWorkerPass").value = "";
       const p = w.permissions || {};
       document.getElementById("permUpload").checked = !!p.can_upload;
       document.getElementById("permEdit").checked = !!p.can_edit;
@@ -1806,6 +1891,7 @@
 
     function resetCoWorkerForm() {
       editingCoWorkerId = null;
+      document.getElementById("coWorkerLoginId").value = "";
       document.getElementById("coWorkerName").value = "";
       document.getElementById("coWorkerPass").value = "";
       applyCoWorkerPreset("DATA_ENTRY");
@@ -1813,12 +1899,20 @@
       document.getElementById("cancelEditCoWorkerBtn").style.display = "none";
     }
 
-    function addOrUpdateCoWorker() {
+    async function addOrUpdateCoWorker() {
       if (currentSessionRole !== "OWNER") return alert("Owner permission required!");
+      const loginIdRaw = (document.getElementById("coWorkerLoginId")?.value || "").trim().toLowerCase().replace(/\s+/g, "_");
       const name = document.getElementById("coWorkerName").value.trim();
       const pass = document.getElementById("coWorkerPass").value.trim();
-      if (!name || pass.length < 4) {
-        return alert("Co-Worker பெயர் மற்றும் குறைந்தது 4 எழுத்துகள் கொண்ட கடவுச்சொல் உள்ளிடவும்!");
+
+      if (!loginIdRaw || !name) {
+        return alert("Unique Login ID மற்றும் Co-Worker பெயர் இரண்டையும் உள்ளிடவும்!");
+      }
+      if (!editingCoWorkerId && pass.length < 4) {
+        return alert("புதிய Co-Worker-க்கு குறைந்தது 4 எழுத்துகள் கொண்ட கடவுச்சொல் உள்ளிடவும்!");
+      }
+      if (editingCoWorkerId && pass && pass.length < 4) {
+        return alert("கடவுச்சொல் குறைந்தது 4 எழுத்துகள் இருக்க வேண்டும்!");
       }
 
       const perms = {
@@ -1832,33 +1926,80 @@
         can_delete_students: !!document.getElementById("permDeleteStudents").checked
       };
 
-      const list = getCoWorkers();
-      const idx = editingCoWorkerId
-        ? list.findIndex(w => w.id === editingCoWorkerId)
-        : list.findIndex(w => w.name.toLowerCase() === name.toLowerCase());
+      const saveBtn = document.getElementById("saveCoWorkerBtn");
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerText = "சேமிக்கப்படுகிறது...";
+      }
 
-      const item = {
-        id: idx >= 0 ? list[idx].id : String(Date.now()),
-        name,
-        password: pass,
-        active: idx >= 0 ? list[idx].active !== false : true,
-        permissions: perms
-      };
+      try {
+        const passHash = pass ? await hashPasswordSHA256(pass) : null;
 
-      if (idx >= 0) list[idx] = item; else list.push(item);
+        if (supabaseClient) {
+          if (editingCoWorkerId) {
+            const updatePayload = {
+              login_id: loginIdRaw,
+              name,
+              permissions: perms,
+              updated_at: new Date().toISOString()
+            };
+            if (passHash) updatePayload.password_hash = passHash;
 
-      saveCoWorkers(list);
-      resetCoWorkerForm();
-      renderCoWorkersTable();
-      logAdminActivity("Co-Worker Updated", name);
-      alert(`✅ "${name}" Co-Worker அனுமதிகள் சேமிக்கப்பட்டன!`);
+            const { error } = await supabaseClient
+              .from("admin_coworkers")
+              .update(updatePayload)
+              .eq("id", editingCoWorkerId);
+            if (error) throw error;
+          } else {
+            const { error } = await supabaseClient
+              .from("admin_coworkers")
+              .insert([{
+                login_id: loginIdRaw,
+                name,
+                password_hash: passHash,
+                permissions: perms,
+                active: true
+              }]);
+            if (error) throw error;
+          }
+        } else {
+          const list = getLocalCoWorkers();
+          const idx = editingCoWorkerId
+            ? list.findIndex(w => String(w.id) === String(editingCoWorkerId))
+            : list.findIndex(w => String(w.login_id || "").toLowerCase() === loginIdRaw);
+          const item = {
+            id: idx >= 0 ? list[idx].id : String(Date.now()),
+            login_id: loginIdRaw,
+            name,
+            password_hash: passHash || (idx >= 0 ? list[idx].password_hash : ""),
+            active: idx >= 0 ? list[idx].active !== false : true,
+            permissions: perms
+          };
+          if (idx >= 0) list[idx] = item; else list.push(item);
+          saveLocalCoWorkers(list);
+        }
+
+        resetCoWorkerForm();
+        await renderCoWorkersTable();
+        logAdminActivity("Co-Worker Saved", `${name} (${loginIdRaw})`);
+        alert(`✅ "${name}" (Login ID: ${loginIdRaw}) Supabase-ல் வெற்றிகரமாகச் சேமிக்கப்பட்டார்!`);
+      } catch (err) {
+        alert("❌ சேமிப்பதில் பிழை: " + (err.message || err));
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerText = "+ Co-Worker சேர் / புதுப்பி";
+        }
+      }
     }
 
-    function renderCoWorkersTable() {
+    async function renderCoWorkersTable() {
       const tbody = document.getElementById("coWorkersTable");
       if (!tbody) return;
-      const list = getCoWorkers();
-      if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">Co-workers ஏற்றப்படுகிறார்கள்...</td></tr>';
+
+      const list = await fetchCoWorkersFromSupabase();
+      if (!list || list.length === 0) {
         tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">Co-workers எதுவும் சேர்க்கப்படவில்லை.</td></tr>';
         return;
       }
@@ -1878,7 +2019,10 @@
 
         return `
           <tr>
-            <td class="p-3 font-bold text-slate-900">${escapeHtmlAdmin(w.name)} <span class="text-[11px] text-slate-400 font-normal">(Pass: ••••)</span></td>
+            <td class="p-3 font-bold text-slate-900">
+              ${escapeHtmlAdmin(w.name)}
+              <div class="text-[11px] font-mono text-indigo-700 font-semibold mt-0.5">ID: ${escapeHtmlAdmin(w.login_id || "-")}</div>
+            </td>
             <td class="p-3 text-indigo-800 font-semibold">${badges}</td>
             <td class="p-3">
               <span class="px-2 py-0.5 rounded font-bold ${w.active !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
@@ -1889,7 +2033,7 @@
               <button type="button" onclick="editCoWorker('${w.id}')" class="text-indigo-700 font-bold hover:underline">
                 திருத்து
               </button>
-              <button type="button" onclick="toggleCoWorkerActive('${w.id}')" class="text-amber-700 font-bold hover:underline">
+              <button type="button" onclick="toggleCoWorkerActive('${w.id}', ${w.active !== false})" class="text-amber-700 font-bold hover:underline">
                 ${w.active !== false ? "Disable" : "Enable"}
               </button>
               <button type="button" onclick="deleteCoWorker('${w.id}')" class="text-rose-600 font-bold hover:underline">
@@ -1901,20 +2045,33 @@
       }).join("");
     }
 
-    function toggleCoWorkerActive(id) {
+    async function toggleCoWorkerActive(id, currentlyActive) {
       if (currentSessionRole !== "OWNER") return;
-      const list = getCoWorkers().map(w => w.id === id ? { ...w, active: w.active === false } : w);
-      saveCoWorkers(list);
-      renderCoWorkersTable();
+      if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from("admin_coworkers")
+          .update({ active: !currentlyActive, updated_at: new Date().toISOString() })
+          .eq("id", id);
+        if (error) return alert("பிழை: " + error.message);
+      } else {
+        const list = getLocalCoWorkers().map(w => String(w.id) === String(id) ? { ...w, active: !currentlyActive } : w);
+        saveLocalCoWorkers(list);
+      }
+      await renderCoWorkersTable();
       logAdminActivity("Co-Worker Status Toggled", id);
     }
 
-    function deleteCoWorker(id) {
+    async function deleteCoWorker(id) {
       if (currentSessionRole !== "OWNER") return;
       if (!confirm("இந்த Co-Worker கணக்கை நீக்கவா?")) return;
-      const list = getCoWorkers().filter(w => w.id !== id);
-      saveCoWorkers(list);
-      renderCoWorkersTable();
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("admin_coworkers").delete().eq("id", id);
+        if (error) return alert("நீக்குவதில் பிழை: " + error.message);
+      } else {
+        const list = getLocalCoWorkers().filter(w => String(w.id) !== String(id));
+        saveLocalCoWorkers(list);
+      }
+      await renderCoWorkersTable();
       logAdminActivity("Co-Worker Removed", id);
     }
 
@@ -2204,7 +2361,7 @@
       updateAdminSubFilterButtons();
       updateUploadJsonCount();
       if (currentSessionRole === "OWNER") {
-        renderCoWorkersTable();
+        await renderCoWorkersTable();
         renderAdminActivityLog();
       }
       await loadExamsList();
@@ -3597,6 +3754,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function downloadFilteredResultsCSV() {
@@ -3626,6 +3784,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
   </script>
 
