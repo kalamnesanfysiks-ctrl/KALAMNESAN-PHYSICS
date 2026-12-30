@@ -1225,7 +1225,9 @@
     try {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       window.supabaseClient = supabaseClient;
-    } catch (e) {
+    }  catch (e) {
+      console.error("Supabase init error:", e);
+    }
 
     const revealedCoWorkerIds = new Set();
 
@@ -1238,14 +1240,7 @@
         btnEl.textContent = isHidden ? "🙈" : "👁️";
         btnEl.title = isHidden ? "Hide password" : "Show password";
       }
-    }
-
-      console.error("Supabase init error:", e);
-    }
-
-    let cachedCoWorkers = [];
-
-    function getCoWorkers() {
+    } function getCoWorkers() {
       return Array.isArray(cachedCoWorkers) ? cachedCoWorkers : [];
     }
 
@@ -1622,8 +1617,7 @@
       if (e.key === "Enter") verifyAdminAccess();
     });
 
-    const ACTIVITY_LOG_STORAGE_KEY = "kn_admin_activity_log_v1";
-
+   
 
 
     let currentSessionRole = null;
