@@ -34,13 +34,13 @@
       </div>
       <div>
         <h3 class="text-lg font-bold text-white">ஆசிரியர் அங்கீகாரம்</h3>
-        <p class="text-xs text-slate-400 mt-1">Owner அல்லது Co-Worker கடவுச்சொல்லை உள்ளிடவும்</p>
+        <p class="text-xs text-slate-400 mt-1">Supabase Auth Email &amp; Password மூலம் உள்நுழையவும்</p>
       </div>
 
       <div class="space-y-3 pt-2 text-left">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">பெயர் (Co-Worker என்றால் மட்டும் - Optional)</label>
-          <input type="text" id="adminLoginNameInput" placeholder="உங்கள் பெயர் (அல்லது காலியாக விடவும்)"
+          <label class="block text-xs font-semibold text-slate-300 mb-1">ஆசிரியர் மின்னஞ்சல் (Email) *</label>
+          <input type="email" id="adminEmailInput" placeholder="owner@example.com"
                  class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white outline-none focus:border-amber-400">
         </div>
         <div>
@@ -48,7 +48,7 @@
           <div class="relative"><input type="password" id="adminPasswordInput" placeholder="••••••••"
                  class="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white outline-none focus:border-amber-400 tracking-wider pr-10"><button type="button" id="toggleAdminPassBtn" onclick="togglePasswordVisibility('adminPasswordInput', this)" aria-label="Show or hide password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-amber-400 px-1.5 py-0.5 rounded transition">👁️</button></div>
         </div>
-        <p id="authErrorMsg" class="text-rose-400 text-xs font-semibold hidden">❌ கடவுச்சொல் தவறானது அல்லது கணக்கு முடக்கப்பட்டுள்ளது! அணுகல் மறுக்கப்பட்டது.</p>
+        <p id="authErrorMsg" class="text-rose-400 text-xs font-semibold hidden">❌ மின்னஞ்சல் / கடவுச்சொல் தவறானது அல்லது ஆசிரியர் அனுமதி இல்லை!</p>
       </div>
 
       <div class="pt-2 flex gap-2">
@@ -181,9 +181,9 @@
                      class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-indigo-600">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Co-Worker கடவுச்சொல் (Password) *</label>
-              <div class="relative"><input type="password" id="coWorkerPass" placeholder="குறைந்தது 4 எழுத்துகள்"
-                     class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-indigo-600 pr-10"><button type="button" id="toggleCoWorkerPassBtn" onclick="togglePasswordVisibility('coWorkerPass', this)" aria-label="Show or hide password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-amber-400 px-1.5 py-0.5 rounded transition">👁️</button></div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Auth User ID (UUID) *</label>
+              <input type="text" id="coWorkerUserId" placeholder="Authentication → Users-லிருந்து UUID"
+                     class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono outline-none focus:border-indigo-600">
             </div>
           </div>
 
@@ -949,16 +949,12 @@
 
         <form onsubmit="handleOwnerPasswordChange(event)" class="p-6 space-y-4 text-xs">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">தற்போதைய Owner கடவுச்சொல் *</label>
-            <div class="relative"><input type="password" id="currentOwnerPass" required class="w-full px-3.5 py-2.5 border rounded-xl outline-none focus:border-indigo-600 pr-10"><button type="button" id="toggleCurOwnerPassBtn" onclick="togglePasswordVisibility('currentOwnerPass', this)" aria-label="Show or hide password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-amber-400 px-1.5 py-0.5 rounded transition">👁️</button></div>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">புதிய கடவுச்சொல் *</label>
-            <div class="relative"><input type="password" id="newOwnerPass" required minlength="4" class="w-full px-3.5 py-2.5 border rounded-xl outline-none focus:border-indigo-600 pr-10"><button type="button" id="toggleNewOwnerPassBtn" onclick="togglePasswordVisibility('newOwnerPass', this)" aria-label="Show or hide password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-amber-400 px-1.5 py-0.5 rounded transition">👁️</button></div>
+            <label class="block font-bold text-slate-700 mb-1">புதிய கடவுச்சொல் (Supabase Auth) *</label>
+            <div class="relative"><input type="password" id="newOwnerPass" required minlength="6" class="w-full px-3.5 py-2.5 border rounded-xl outline-none focus:border-indigo-600 pr-10"><button type="button" id="toggleNewOwnerPassBtn" onclick="togglePasswordVisibility('newOwnerPass', this)" aria-label="Show or hide password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-amber-400 px-1.5 py-0.5 rounded transition">👁️</button></div>
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">புதிய கடவுச்சொல்லை உறுதி செய்க *</label>
-            <div class="relative"><input type="password" id="confirmOwnerPass" required minlength="4" class="w-full px-3.5 py-2.5 border rounded-xl outline-none focus:border-indigo-600 pr-10"><button type="button" id="toggleConfOwnerPassBtn" onclick="togglePasswordVisibility('confirmOwnerPass', this)" aria-label="Show or hide password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-amber-400 px-1.5 py-0.5 rounded transition">👁️</button></div>
+            <div class="relative"><input type="password" id="confirmOwnerPass" required minlength="6" class="w-full px-3.5 py-2.5 border rounded-xl outline-none focus:border-indigo-600 pr-10"><button type="button" id="toggleConfOwnerPassBtn" onclick="togglePasswordVisibility('confirmOwnerPass', this)" aria-label="Show or hide password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-amber-400 px-1.5 py-0.5 rounded transition">👁️</button></div>
           </div>
           <div class="pt-2 border-t flex justify-end gap-2">
             <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 font-bold rounded-xl text-slate-700">
@@ -1233,45 +1229,366 @@
       console.error("Supabase init error:", e);
     }
 
-    const DEFAULT_OWNER_PASS = "RAMESH@123";
-    const OWNER_PASS_STORAGE_KEY = "kn_owner_password_v1";
-    const COWORKERS_STORAGE_KEY = "kn_coworkers_v1";
+    let cachedCoWorkers = [];
 
-    const revealedCoWorkerIds = new Set();
+    function getCoWorkers() {
+      return Array.isArray(cachedCoWorkers) ? cachedCoWorkers : [];
+    }
 
-    function togglePasswordVisibility(inputId, btnEl) {
-      const input = document.getElementById(inputId);
-      if (!input) return;
-      const isHidden = input.type === "password";
-      input.type = isHidden ? "text" : "password";
-      if (btnEl) {
-        btnEl.textContent = isHidden ? "🙈" : "👁️";
-        btnEl.title = isHidden ? "Hide password" : "Show password";
+    async function loadTeacherAccountForUser(user) {
+      if (!supabaseClient || !user) return null;
+      const { data, error } = await supabaseClient
+        .from("teacher_accounts")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return data;
+    }
+
+    async function activateTeacherSession(user, account) {
+      const isOwner = account.role === "owner";
+      currentSessionRole = isOwner ? "OWNER" : "COWORKER";
+      currentSessionPermissions = isOwner
+        ? {
+            can_upload: true,
+            can_edit: true,
+            can_view_exams: true,
+            can_share_backup: true,
+            can_manage_students: true,
+            can_delete_students: true,
+            can_view_results: true,
+            can_delete: true
+          }
+        : {
+            can_upload: !!account.can_upload,
+            can_edit: !!account.can_edit,
+            can_view_exams: account.can_view_exams !== false,
+            can_share_backup: !!account.can_share_backup,
+            can_manage_students: !!account.can_manage_students,
+            can_delete_students: !!account.can_delete_students,
+            can_view_results: account.can_view_results !== false,
+            can_delete: !!account.can_delete
+          };
+
+      sessionStorage.setItem("kalamnesan_admin_authenticated", "true");
+      sessionStorage.setItem(SESSION_ROLE_KEY, currentSessionRole);
+      sessionStorage.setItem(SESSION_USER_KEY, account.display_name || user.email || (isOwner ? "Owner" : "Co-Worker"));
+      sessionStorage.setItem("kn_coworker_perms", JSON.stringify(currentSessionPermissions));
+      localStorage.setItem("kn_admin_teacher_flag", "true");
+
+      document.getElementById("adminAuthOverlay").style.display = "none";
+      document.getElementById("adminProtectedContent").style.display = "block";
+      applyRolePermissionsToUI();
+      await initAdminDashboard();
+    }
+
+    async function checkAdminSession() {
+      if (!supabaseClient) {
+        document.getElementById("adminAuthOverlay").style.display = "flex";
+        document.getElementById("adminProtectedContent").style.display = "none";
+        return;
+      }
+
+      const { data } = await supabaseClient.auth.getSession();
+      const session = data?.session;
+      if (session?.user) {
+        const account = await loadTeacherAccountForUser(session.user);
+        if (account) {
+          await activateTeacherSession(session.user, account);
+          return;
+        }
+      }
+
+      document.getElementById("adminAuthOverlay").style.display = "flex";
+      document.getElementById("adminProtectedContent").style.display = "none";
+    }
+
+    async function verifyAdminAccess() {
+      const email = (document.getElementById("adminEmailInput")?.value || "").trim();
+      const password = (document.getElementById("adminPasswordInput")?.value || "").trim();
+      const err = document.getElementById("authErrorMsg");
+
+      if (!email || !password) {
+        err.textContent = "❌ மின்னஞ்சல் மற்றும் கடவுச்சொல்லை உள்ளிடவும்!";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error || !data?.user) {
+        err.textContent = "❌ மின்னஞ்சல் அல்லது கடவுச்சொல் தவறானது!";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      const account = await loadTeacherAccountForUser(data.user);
+      if (!account) {
+        await supabaseClient.auth.signOut();
+        err.textContent = "❌ உங்கள் கணக்கு teacher_accounts-ல் Active ஆக இல்லை!";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      err.classList.add("hidden");
+      await activateTeacherSession(data.user, account);
+      logAdminActivity("Login", `${account.display_name || email} signed in (Supabase Auth)`);
+    }
+
+    function openChangePasswordModal() {
+      if (currentSessionRole !== "OWNER") {
+        return alert("❌ Owner-க்கு மட்டுமே கடவுச்சொல் மாற்றும் அனுமதி உள்ளது!");
+      }
+      document.getElementById("newOwnerPass").value = "";
+      document.getElementById("confirmOwnerPass").value = "";
+      document.getElementById("changePasswordModal").style.display = "flex";
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById("changePasswordModal").style.display = "none";
+    }
+
+    async function handleOwnerPasswordChange(e) {
+      e.preventDefault();
+      if (currentSessionRole !== "OWNER") {
+        return alert("❌ Owner-க்கு மட்டுமே கடவுச்சொல் மாற்றும் அனுமதி உள்ளது!");
+      }
+      const next = document.getElementById("newOwnerPass").value.trim();
+      const conf = document.getElementById("confirmOwnerPass").value.trim();
+
+      if (next.length < 6) {
+        return alert("❌ புதிய கடவுச்சொல் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்!");
+      }
+      if (next !== conf) {
+        return alert("❌ புதிய கடவுச்சொல்லும் உறுதிப்படுத்தும் கடவுச்சொல்லும் பொருந்தவில்லை!");
+      }
+
+      const { error } = await supabaseClient.auth.updateUser({ password: next });
+      if (error) {
+        return alert("❌ கடவுச்சொல் மாற்ற முடியவில்லை: " + error.message);
+      }
+
+      logAdminActivity("Password Changed", "Owner Supabase Auth password updated");
+      alert("✅ Owner கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!");
+      closeChangePasswordModal();
+    }
+
+    function applyCoWorkerPreset(preset) {
+      const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = !!val;
+      };
+      if (preset === "DATA_ENTRY") {
+        set("permUpload", true);
+        set("permEdit", true);
+        set("permExamsView", true);
+        set("permShare", true);
+        set("permStudents", false);
+        set("permResults", false);
+        set("permDelete", false);
+        set("permDeleteStudents", false);
+      } else if (preset === "RESULTS_ONLY") {
+        set("permUpload", false);
+        set("permEdit", false);
+        set("permExamsView", true);
+        set("permShare", false);
+        set("permStudents", false);
+        set("permResults", true);
+        set("permDelete", false);
+        set("permDeleteStudents", false);
+      } else if (preset === "FULL_NO_DELETE") {
+        set("permUpload", true);
+        set("permEdit", true);
+        set("permExamsView", true);
+        set("permShare", true);
+        set("permStudents", true);
+        set("permResults", true);
+        set("permDelete", false);
+        set("permDeleteStudents", false);
+      } else if (preset === "CLEAR") {
+        set("permUpload", false);
+        set("permEdit", false);
+        set("permExamsView", false);
+        set("permShare", false);
+        set("permStudents", false);
+        set("permResults", false);
+        set("permDelete", false);
+        set("permDeleteStudents", false);
       }
     }
 
-    function toggleCoWorkerPasswordReveal(id) {
+    function editCoWorker(id) {
       if (currentSessionRole !== "OWNER") return;
-      if (revealedCoWorkerIds.has(id)) {
-        revealedCoWorkerIds.delete(id);
-      } else {
-        revealedCoWorkerIds.add(id);
-      }
-      renderCoWorkersTable();
-    }
-
-    async function copyCoWorkerPassword(id) {
-      if (currentSessionRole !== "OWNER") return;
-      const w = getCoWorkers().find(item => item.id === id);
+      const w = getCoWorkers().find(item => String(item.id) === String(id));
       if (!w) return;
-      const pass = String(w.password || "");
-      try {
-        await navigator.clipboard.writeText(pass);
-        alert(`✅ "${w.name}" password copy ஆயிடுச்சு!`);
-      } catch (_) {
-        prompt("Password copy பண்ணிக்கோங்க:", pass);
+      editingCoWorkerId = w.id;
+      document.getElementById("coWorkerName").value = w.display_name || "";
+      document.getElementById("coWorkerUserId").value = w.user_id || "";
+      document.getElementById("permUpload").checked = !!w.can_upload;
+      document.getElementById("permEdit").checked = !!w.can_edit;
+      document.getElementById("permExamsView").checked = w.can_view_exams !== false;
+      document.getElementById("permShare").checked = !!w.can_share_backup;
+      document.getElementById("permStudents").checked = !!w.can_manage_students;
+      document.getElementById("permResults").checked = w.can_view_results !== false;
+      document.getElementById("permDelete").checked = !!w.can_delete;
+      document.getElementById("permDeleteStudents").checked = !!w.can_delete_students;
+
+      document.getElementById("saveCoWorkerBtn").innerText = "💾 Co-Worker புதுப்பி";
+      document.getElementById("cancelEditCoWorkerBtn").style.display = "inline-flex";
+      document.getElementById("coWorkerName").focus();
+    }
+
+    function resetCoWorkerForm() {
+      editingCoWorkerId = null;
+      document.getElementById("coWorkerName").value = "";
+      document.getElementById("coWorkerUserId").value = "";
+      applyCoWorkerPreset("DATA_ENTRY");
+      document.getElementById("saveCoWorkerBtn").innerText = "+ Co-Worker சேர் / புதுப்பி";
+      document.getElementById("cancelEditCoWorkerBtn").style.display = "none";
+    }
+
+    async function fetchCoWorkersFromDB() {
+      if (currentSessionRole !== "OWNER" || !supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from("teacher_accounts")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && Array.isArray(data)) {
+        cachedCoWorkers = data;
+        renderCoWorkersTable();
       }
     }
+
+    async function addOrUpdateCoWorker() {
+      if (currentSessionRole !== "OWNER") return alert("Owner permission required!");
+      const displayName = document.getElementById("coWorkerName").value.trim();
+      const userId = document.getElementById("coWorkerUserId").value.trim();
+      if (!displayName || !userId) {
+        return alert("Co-Worker பெயர் மற்றும் Supabase Auth User ID (UUID) உள்ளிடவும்!");
+      }
+
+      const payload = {
+        user_id: userId,
+        display_name: displayName,
+        role: "co_teacher",
+        is_active: true,
+        can_upload: !!document.getElementById("permUpload").checked,
+        can_edit: !!document.getElementById("permEdit").checked,
+        can_view_exams: !!document.getElementById("permExamsView").checked,
+        can_share_backup: !!document.getElementById("permShare").checked,
+        can_manage_students: !!document.getElementById("permStudents").checked,
+        can_view_results: !!document.getElementById("permResults").checked,
+        can_delete: !!document.getElementById("permDelete").checked,
+        can_delete_students: !!document.getElementById("permDeleteStudents").checked
+      };
+
+      const { error } = await supabaseClient
+        .from("teacher_accounts")
+        .upsert(payload, { onConflict: "user_id" });
+
+      if (error) {
+        return alert("❌ சேமிக்க முடியவில்லை: " + error.message);
+      }
+
+      resetCoWorkerForm();
+      await fetchCoWorkersFromDB();
+      logAdminActivity("Co-Worker Updated (DB)", displayName);
+      alert(`✅ "${displayName}" Co-Worker அனுமதிகள் Supabase-ல் சேமிக்கப்பட்டன!`);
+    }
+
+    function renderCoWorkersTable() {
+      const tbody = document.getElementById("coWorkersTable");
+      if (!tbody) return;
+      const list = getCoWorkers();
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">Co-workers எதுவும் சேர்க்கப்படவில்லை.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(w => {
+        const isOwnerRow = w.role === "owner";
+        const badges = isOwnerRow
+          ? "OWNER (Full Access)"
+          : [
+              w.can_upload ? "Upload" : null,
+              w.can_edit ? "Edit" : null,
+              w.can_view_exams !== false ? "Exams" : null,
+              w.can_share_backup ? "Share" : null,
+              w.can_manage_students ? "Students" : null,
+              w.can_view_results !== false ? "Results" : null,
+              w.can_delete ? "Del Exam" : null,
+              w.can_delete_students ? "Del Student" : null
+            ].filter(Boolean).join(" • ") || "None";
+
+        return `
+          <tr>
+            <td class="p-3 font-bold text-slate-900">
+              <div>${escapeHtmlAdmin(w.display_name)}</div>
+              <div class="text-[10px] font-mono text-slate-400">${escapeHtmlAdmin(w.user_id)}</div>
+            </td>
+            <td class="p-3 text-indigo-800 font-semibold">${badges}</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded font-bold ${w.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                ${w.is_active ? "Active" : "Disabled"}
+              </span>
+            </td>
+            <td class="p-3 text-right space-x-2 whitespace-nowrap">
+              ${isOwnerRow ? '<span class="text-amber-700 font-bold text-[11px]">Owner</span>' : `
+                <button type="button" onclick="editCoWorker('${w.id}')" class="text-indigo-700 font-bold hover:underline">திருத்து</button>
+                <button type="button" onclick="toggleCoWorkerActive('${w.id}')" class="text-amber-700 font-bold hover:underline">${w.is_active ? "Disable" : "Enable"}</button>
+                <button type="button" onclick="deleteCoWorker('${w.id}')" class="text-rose-600 font-bold hover:underline">நீக்கு</button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function toggleCoWorkerActive(id) {
+      if (currentSessionRole !== "OWNER") return;
+      const w = getCoWorkers().find(item => String(item.id) === String(id));
+      if (!w || w.role === "owner") return;
+      const { error } = await supabaseClient
+        .from("teacher_accounts")
+        .update({ is_active: !w.is_active })
+        .eq("id", w.id);
+      if (error) return alert("நிலை மாற்ற முடியவில்லை: " + error.message);
+      await fetchCoWorkersFromDB();
+      logAdminActivity("Co-Worker Status Toggled", w.display_name);
+    }
+
+    async function deleteCoWorker(id) {
+      if (currentSessionRole !== "OWNER") return;
+      const w = getCoWorkers().find(item => String(item.id) === String(id));
+      if (!w || w.role === "owner") return;
+      if (!confirm(`"${w.display_name}" Co-Worker கணக்கை நீக்கவா?`)) return;
+      const { error } = await supabaseClient
+        .from("teacher_accounts")
+        .delete()
+        .eq("id", w.id);
+      if (error) return alert("நீக்க முடியவில்லை: " + error.message);
+      await fetchCoWorkersFromDB();
+      logAdminActivity("Co-Worker Removed", w.display_name);
+    }
+
+    async function adminLogout() {
+      try {
+        if (supabaseClient) await supabaseClient.auth.signOut();
+      } catch (_) {}
+      sessionStorage.removeItem("kalamnesan_admin_authenticated");
+      sessionStorage.removeItem(SESSION_ROLE_KEY);
+      sessionStorage.removeItem(SESSION_USER_KEY);
+      sessionStorage.removeItem("kn_coworker_perms");
+      revealedCoWorkerIds.clear();
+      localStorage.removeItem("kn_admin_teacher_flag");
+      window.location.reload();
+    }
+
+    document.getElementById("adminPasswordInput")?.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") verifyAdminAccess();
+    });
 
     const ACTIVITY_LOG_STORAGE_KEY = "kn_admin_activity_log_v1";
     const SESSION_ROLE_KEY = "kalamnesan_admin_role";
@@ -2255,7 +2572,7 @@
       updateAdminSubFilterButtons();
       updateUploadJsonCount();
       if (currentSessionRole === "OWNER") {
-        renderCoWorkersTable();
+        await fetchCoWorkersFromDB();
         renderAdminActivityLog();
       }
       await loadExamsList();
@@ -2263,8 +2580,8 @@
       await loadSubmissionsList();
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      checkAdminSession();
+    window.addEventListener("DOMContentLoaded", async () => {
+      await checkAdminSession();
     });
 
     function handleJsonFileSelect(event) {
